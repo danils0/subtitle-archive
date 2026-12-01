@@ -168,12 +168,19 @@ function renderResults() {
   } else {
     for (const record of matches) {
       const item = document.createElement("li");
-      const title = document.createElement("strong");
+      const titleLink = document.createElement("a");
       const description = document.createElement("p");
+      const detailPage = record.type === "movie" ? "movie.html" : "series.html";
+      const detailId = record.type === "movie"
+        ? record.movie.slug
+        : record.series.slug;
+      const detailUrl = new URL(detailPage, document.baseURI);
 
-      title.textContent = record.title;
+      detailUrl.searchParams.set("id", detailId);
+      titleLink.href = detailUrl.href;
+      titleLink.textContent = record.title;
       description.textContent = createResultDescription(record);
-      item.append(title, description);
+      item.append(titleLink, description);
       fragment.append(item);
     }
   }
