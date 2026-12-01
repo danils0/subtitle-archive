@@ -55,6 +55,7 @@ function compareRecords(left, right) {
 }
 
 function populateSuggestions(records) {
+  suggestions.replaceChildren();
   const titles = new Set();
 
   for (const record of records) {
@@ -73,6 +74,12 @@ function populateSuggestions(records) {
 }
 
 function populateLanguages(records) {
+  languageFilter.replaceChildren();
+  const allLanguages = document.createElement("option");
+  allLanguages.value = "";
+  allLanguages.textContent = "All languages";
+  languageFilter.append(allLanguages);
+
   const languages = new Map();
 
   for (const record of records) {
