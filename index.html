@@ -30,28 +30,31 @@
           placeholder="Title, year, language, release…">
         <datalist id="title-suggestions"></datalist>
 
-        <div class="filter-row">
-          <label for="type-filter">Media type
-            <select id="type-filter" name="type">
-              <option value="">All types</option>
-              <option value="movie">Films</option>
-              <option value="episode">TV episodes</option>
-            </select>
-          </label>
-          <label for="language-filter">Language
-            <select id="language-filter" name="language">
-              <option value="">All languages</option>
-            </select>
-          </label>
-          <label for="format-filter">Format
-            <select id="format-filter" name="format">
-              <option value="">All formats</option>
-              <option value="srt">SRT</option>
-              <option value="ass">ASS</option>
-              <option value="vtt">WebVTT</option>
-            </select>
-          </label>
-        </div>
+        <fieldset>
+          <legend>Filter results</legend>
+          <div class="filter-row">
+            <label for="type-filter">Media type
+              <select id="type-filter" name="type">
+                <option value="">All types</option>
+                <option value="movie">Films</option>
+                <option value="episode">TV episodes</option>
+              </select>
+            </label>
+            <label for="language-filter">Language
+              <select id="language-filter" name="language">
+                <option value="">All languages</option>
+              </select>
+            </label>
+            <label for="format-filter">Format
+              <select id="format-filter" name="format">
+                <option value="">All formats</option>
+                <option value="srt">SRT</option>
+                <option value="ass">ASS</option>
+                <option value="vtt">WebVTT</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
         <button type="reset">Clear filters</button>
       </form>
     </section>
