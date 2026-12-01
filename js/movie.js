@@ -78,6 +78,7 @@ function createVariantItem(record) {
   sourceLink.target = "_blank";
   sourceLink.rel = "noopener";
   sourceLink.textContent = "Open source";
+  sourceLink.classList.add("action-link");
   sourceLink.addEventListener("click", async (event) => {
     event.preventDefault();
 
@@ -109,6 +110,7 @@ function createVariantItem(record) {
   downloadLink.href = fileUrl.href;
   downloadLink.download = record.file.split("/").at(-1);
   downloadLink.textContent = "Download";
+  downloadLink.classList.add("action-link");
 
   item.append(
     description,
