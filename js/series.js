@@ -175,7 +175,10 @@ function renderSeries(records, seriesSlug) {
   titleElement.textContent = series.title;
   renderMetadata(series.year);
   tmdbSection.hidden = true;
-  void renderTmdbMetadata(series);
+  const tmdbRecord = records.find((record) =>
+    Number.isSafeInteger(record.tmdbId) && record.tmdbId > 0
+  ) || series;
+  void renderTmdbMetadata(tmdbRecord);
   renderSeasons(seriesSlug, records);
 
   const episodeKeys = new Set(
