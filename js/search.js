@@ -197,6 +197,7 @@ function handleFilterChange() {
 
 function showLoadError(error) {
   resultCount.textContent = "Catalogue unavailable.";
+  catalogueStatus.hidden = false;
   catalogueStatus.replaceChildren();
 
   const message = document.createElement("span");
@@ -216,6 +217,7 @@ function showLoadError(error) {
 }
 
 async function loadAndRender(forceReload = false) {
+  catalogueStatus.hidden = false;
   catalogueStatus.textContent = "Loading archive catalogue…";
   resultCount.textContent = "The catalogue has not loaded yet.";
 
@@ -226,9 +228,8 @@ async function loadAndRender(forceReload = false) {
     populateSuggestions(subtitles);
     populateLanguages(subtitles);
 
-    catalogueStatus.textContent = subtitles.length === 0
-      ? "The catalogue loaded successfully. No subtitle files are currently listed."
-      : `Catalogue loaded: ${subtitles.length} subtitle ${subtitles.length === 1 ? "record" : "records"}.`;
+    catalogueStatus.textContent = "";
+    catalogueStatus.hidden = true;
 
     renderResults();
   } catch (error) {
