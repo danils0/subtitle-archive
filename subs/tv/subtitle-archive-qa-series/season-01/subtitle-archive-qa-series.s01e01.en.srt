@@ -1,0 +1,7 @@
+1
+00:00:01,000 --> 00:00:03,000
+Welcome to the Subtitle Archive QA Series.
+
+2
+00:00:04,000 --> 00:00:07,000
+This original synthetic episode subtitle is for testing series and episode pages.
