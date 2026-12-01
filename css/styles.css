@@ -30,6 +30,18 @@ main {
   max-width: 68ch;
 }
 
+.archive-main {
+  max-width: none;
+}
+
+.search-section {
+  max-width: 52rem;
+}
+
+.results-section {
+  min-width: 0;
+}
+
 form,
 fieldset {
   display: grid;
@@ -74,6 +86,7 @@ pre {
 }
 
 table {
+  width: 100%;
   border-collapse: collapse;
   max-width: 100%;
 }
@@ -81,8 +94,18 @@ table {
 th,
 td {
   padding: 0.4rem 0.65rem;
+  border-bottom: 1px solid;
   text-align: start;
   vertical-align: top;
+}
+
+th:not(:first-child),
+td:not(:first-child) {
+  white-space: nowrap;
+}
+
+#result-count {
+  display: block;
 }
 
 [aria-live] {
