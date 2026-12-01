@@ -62,9 +62,27 @@
       <p id="catalogue-status" role="status" aria-live="polite">
         Catalogue results will appear here when the archive data is available.
       </p>
-      <ul id="results-list">
-        <li>Loading archive catalogue…</li>
-      </ul>
+      <div class="table-scroll">
+        <table id="results-table">
+          <caption>Subtitle search results</caption>
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Year</th>
+              <th scope="col">Type</th>
+              <th scope="col">Episode</th>
+              <th scope="col">Language</th>
+              <th scope="col">Format</th>
+              <th scope="col">Release</th>
+            </tr>
+          </thead>
+          <tbody id="results-table-body">
+            <tr>
+              <td colspan="7">Loading archive catalogue…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
   </main>
 
