@@ -274,8 +274,6 @@ export function createPreviewController(dialog) {
   const textElement = dialog.querySelector("#subtitle-preview-text");
   const sourceDetails = dialog.querySelector("#subtitle-preview-details");
   const sourcePath = dialog.querySelector("#subtitle-preview-path");
-  const sourceLink = dialog.querySelector("#subtitle-preview-source");
-  const downloadLink = dialog.querySelector("#subtitle-preview-download");
 
   if (
     !title
@@ -284,8 +282,6 @@ export function createPreviewController(dialog) {
     || !textElement
     || !sourceDetails
     || !sourcePath
-    || !sourceLink
-    || !downloadLink
   ) {
     throw new Error("The subtitle preview dialog is missing required elements.");
   }
@@ -358,14 +354,9 @@ export function createPreviewController(dialog) {
     textElement.textContent = "";
     encodingSelect.value = "";
     sourcePath.textContent = record.file;
-    sourceLink.href = fileUrl.href;
-    sourceLink.target = "_blank";
-    sourceLink.rel = "noopener";
-    downloadLink.href = fileUrl.href;
-    downloadLink.download = record.file.split("/").at(-1);
 
     if (typeof dialog.showModal !== "function") {
-      status.textContent = "This browser does not support the preview dialog. Use the source-file link to open the original subtitle.";
+      status.textContent = "This browser does not support the preview dialog. Use Open source or Download beside this subtitle variant.";
       return;
     }
 
