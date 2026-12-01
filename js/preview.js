@@ -179,12 +179,12 @@ function validateSubtitleRecord(record) {
     && segments[0] === "subs"
     && segments[1] === "tv"
     && slugPattern.test(segments[2])
-    && /^season-\\d{2,}$/.test(segments[3]);
+    && /^season-\d{2,}$/.test(segments[3]);
 
   if (
     segments.some((segment) => segment === "" || segment === "." || segment === "..")
     || (!isMoviePath && !isEpisodePath)
-    || !/^[a-z0-9][a-z0-9.-]*\\.(srt|ass|vtt)$/.test(filename)
+    || !/^[a-z0-9][a-z0-9.-]*\.(srt|ass|vtt)$/.test(filename)
     || filename.includes("..")
   ) {
     throw new SubtitlePreviewError(
