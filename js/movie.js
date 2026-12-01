@@ -72,13 +72,14 @@ function createVariantItem(record) {
 
   previewButton.type = "button";
   previewButton.textContent = "Preview";
+  previewButton.classList.add("action-control");
   previewButton.addEventListener("click", () => previewController.open(record));
 
   sourceLink.href = fileUrl.href;
   sourceLink.target = "_blank";
   sourceLink.rel = "noopener";
   sourceLink.textContent = "Open source";
-  sourceLink.classList.add("action-link");
+  sourceLink.classList.add("action-control");
   sourceLink.addEventListener("click", async (event) => {
     event.preventDefault();
 
@@ -110,7 +111,7 @@ function createVariantItem(record) {
   downloadLink.href = fileUrl.href;
   downloadLink.download = record.file.split("/").at(-1);
   downloadLink.textContent = "Download";
-  downloadLink.classList.add("action-link");
+  downloadLink.classList.add("action-control");
 
   item.append(
     description,
