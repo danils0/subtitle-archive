@@ -6,11 +6,6 @@ const metadataElement = document.querySelector("#series-metadata");
 const seasonsElement = document.querySelector("#series-seasons");
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const collator = new Intl.Collator("en", {
-  numeric: true,
-  sensitivity: "base"
-});
-
 function setStatus(message) {
   statusElement.textContent = message;
 }
@@ -125,9 +120,10 @@ function renderSeries(records, seriesSlug) {
   const episodeKeys = new Set(
     records.map((record) => `${record.season}:${record.episode}`)
   );
+  const seasonCount = new Set(records.map((record) => record.season)).size;
 
   setStatus(
-    `${episodeKeys.size} ${episodeKeys.size === 1 ? "episode" : "episodes"} across ${new Set(records.map((record) => record.season)).size} ${new Set(records.map((record) => record.season)).size === 1 ? "season" : "seasons"}.`
+    `${episodeKeys.size} ${episodeKeys.size === 1 ? "episode" : "episodes"} across ${seasonCount} ${seasonCount === 1 ? "season" : "seasons"}.`
   );
 }
 
