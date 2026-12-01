@@ -1,6 +1,6 @@
 # Subtitle Archive — Product & Technical Specification
 
-**Status:** Draft — pending the architectural decisions at the end of this document  
+**Status:** Architecture confirmed — ready for implementation planning  
 **Project:** `danils0/subtitle-archive`  
 **Deployment target:** GitHub Pages  
 **Runtime:** Static files only; browser-native HTML, CSS, and JavaScript
@@ -79,13 +79,17 @@ This is a proposed layout, not a commitment to create application files in this 
 ### 2.3 Subtitle path and naming conventions
 
 - Film files live under `subs/movies/<movie-slug>/`.
-- Episode files live under `subs/tv/<series-slug>/season-<NN>/`.
-- Slugs are lowercase ASCII, use hyphens, and remain stable if a display title changes.
-- Use zero-padded season and episode numbers in filenames where applicable.
-- A filename should communicate release/language/format, for example:
-  - `arrival-2016.en.srt`
-  - `arrival-2016.uk.ass`
-  - `dark.s02e03.en.vtt`
+- Episode files live under `subs/tv/<series-slug>/season-<NN>/`; season directories use lowercase `season-` plus a two-digit number (for example `season-02`). Use `season-00` for specials.
+- Slugs are lowercase ASCII, use hyphens, and remain stable if a display title changes. Include a year in a series slug when needed to distinguish remakes or otherwise ambiguous titles (for example `doctor-who-2005` and `doctor-who-2024`).
+- Use the widely recognized `S<NN>E<NN>` episode token in filenames, lowercase in paths (for example `s02e03`). Season and episode numbers are zero-padded to at least two digits.
+- Episode filename pattern: `<series-slug>.s<NN>e<NN>.<language>[.<release-slug>].<format>`. The release token is optional when a single language/format variant exists; add a short lowercase release slug when needed to distinguish otherwise colliding variants.
+- Examples:
+  - `subs/movies/arrival-2016/arrival-2016.en.srt`
+  - `subs/movies/arrival-2016/arrival-2016.uk.ass`
+  - `subs/tv/dark/season-02/dark.s02e03.en.vtt`
+  - `subs/tv/dark/season-02/dark.s02e03.en.web-dl.srt`
+  - `subs/tv/dark/season-00/dark.s00e01.en.srt` (special)
+- One episode subtitle asset represents one episode. Multi-episode subtitle files and date-based shows without season/episode numbering are outside the initial schema; they require a future explicit schema extension rather than ambiguous filenames.
 - Preserve the original subtitle file bytes. Do not silently rewrite, re-encode, or normalize committed source files.
 - Each catalogue entry points to exactly one downloadable subtitle asset. Different languages, releases, or formats are separate entries.
 
@@ -346,8 +350,8 @@ No option should embed a GitHub token in client-side JavaScript. No option turns
 - Keep the catalogue human-readable and deterministically formatted to make Git diffs reviewable.
 - No build step is required.
 
-## [DECISIONS REQUIRED]
+## 10. Confirmed architectural decisions
 
-1. **Catalogue granularity:** Confirm one JSON record per subtitle file (the proposed model, allowing separate language/release/format variants), or prefer one record per film/episode containing a nested array of subtitle variants?
-2. **Submission model:** Choose the primary contribution path: (A) contributor pull requests with file plus JSON entry, (B) a pre-filled GitHub Issue helper followed by maintainer curation, or (C) direct GitHub web-UI edits/PRs. The recommended default is **A**, with B as optional guidance later.
-3. **TV episode identity and paths:** Confirm the proposed `subs/tv/<series-slug>/season-<NN>/<series>.s<NN>e<NN>.<language>.<format>` convention and query-parameter page identity, or choose a different stable naming scheme before implementation.
+1. **Catalogue granularity:** One JSON record per subtitle file. Language, format, and release variants are separate records.
+2. **Submission workflow:** Pull Requests are the primary contribution path. A PR must include the subtitle asset and its matching catalogue record in the same change.
+3. **TV episode identity and paths:** Use `subs/tv/<series-slug>/season-<NN>/` directories and the lowercase `s<NN>e<NN>` filename token. Season 00 is reserved for specials. Each initial catalogue record represents one episode subtitle file.
