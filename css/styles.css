@@ -86,3 +86,8 @@ td {
     gap: 1rem;
   }
 }
+
+#tmdb-metadata img {
+  max-width: 100%;
+  height: auto;
+}
