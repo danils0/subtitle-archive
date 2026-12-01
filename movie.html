@@ -42,6 +42,34 @@
     </section>
   </main>
 
+
+
+  <dialog id="subtitle-preview-dialog" aria-labelledby="subtitle-preview-title">
+    <h2 id="subtitle-preview-title">Subtitle preview</h2>
+    <p id="subtitle-preview-status" role="status" aria-live="polite">
+      The selected subtitle will appear here.
+    </p>
+    <label for="subtitle-preview-encoding">
+      Text encoding
+      <select id="subtitle-preview-encoding">
+        <option value="">Automatic (BOM, catalogue hint, or UTF-8)</option>
+      </select>
+    </label>
+    <pre id="subtitle-preview-text"><code></code></pre>
+    <details id="subtitle-preview-details" hidden>
+      <summary>Preview details</summary>
+      <p>Encoding source file: <code id="subtitle-preview-path"></code></p>
+    </details>
+    <p>
+      <a id="subtitle-preview-source" href="#">Open original file</a>
+      ·
+      <a id="subtitle-preview-download" href="#" download>Download original</a>
+    </p>
+    <form method="dialog">
+      <button type="submit">Close preview</button>
+    </form>
+  </dialog>
+
   <footer>
     <p><a href="index.html">Browse the archive</a></p>
   </footer>
