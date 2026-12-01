@@ -1,9 +1,13 @@
 import { loadCatalogue } from "./data.js";
 import { createPreviewController } from "./preview.js";
+import { loadTmdbDetails } from "./tmdb.js";
 
 const titleElement = document.querySelector("#episode-title");
 const statusElement = document.querySelector("#episode-status");
 const metadataElement = document.querySelector("#episode-metadata");
+const tmdbSection = document.querySelector("#tmdb-section");
+const tmdbStatus = document.querySelector("#tmdb-status");
+const tmdbMetadata = document.querySelector("#tmdb-metadata");
 const subtitlesElement = document.querySelector("#episode-subtitles");
 const seriesBackLink = document.querySelector("#series-back-link");
 const previewController = createPreviewController(
@@ -45,6 +49,7 @@ function updateSeriesBackLink(seriesSlug) {
 
 function renderNotFound(message) {
   titleElement.textContent = "Episode not found";
+  tmdbSection.hidden = true;
   setStatus(message);
 
   const label = document.createElement("dt");
@@ -127,6 +132,61 @@ function createVariantItem(record) {
   return item;
 }
 
+async function renderTmdbMetadata(record) {
+  try {
+    const details = await loadTmdbDetails(record);
+
+    if (!details) {
+      tmdbSection.hidden = true;
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+
+    if (details.posterUrl) {
+      const poster = document.createElement("img");
+      poster.src = details.posterUrl;
+      poster.alt = `${details.title || record.title} poster`;
+      poster.loading = "lazy";
+      fragment.append(poster);
+    }
+
+    if (details.overview) {
+      const overview = document.createElement("p");
+      overview.textContent = details.overview;
+      fragment.append(overview);
+    }
+
+    if (details.genres.length > 0) {
+      const genres = document.createElement("p");
+      genres.textContent = `Genres: ${details.genres.join(", ")}`;
+      fragment.append(genres);
+    }
+
+    if (details.date) {
+      const firstAirDate = document.createElement("p");
+      firstAirDate.textContent = `First air date: ${details.date}`;
+      fragment.append(firstAirDate);
+    }
+
+    if (fragment.childNodes.length === 0) {
+      tmdbMetadata.replaceChildren();
+      tmdbStatus.textContent = "TMDB has no additional details for this series.";
+    } else {
+      tmdbMetadata.replaceChildren(fragment);
+      tmdbStatus.textContent = "Additional information supplied by TMDB.";
+    }
+
+    tmdbSection.hidden = false;
+  } catch (error) {
+    tmdbMetadata.replaceChildren();
+    tmdbStatus.textContent = error instanceof Error
+      ? `Optional TMDB metadata unavailable: ${error.message} Catalogue information remains available.`
+      : "Optional TMDB metadata is unavailable. Catalogue information remains available.";
+    tmdbSection.hidden = false;
+  }
+}
+
 function renderEpisode(records) {
   const firstRecord = records[0];
   const season = String(firstRecord.season).padStart(2, "0");
@@ -138,6 +198,11 @@ function renderEpisode(records) {
     : `${firstRecord.title} — ${episodeCode}`;
 
   renderMetadata(firstRecord);
+  tmdbSection.hidden = true;
+  const tmdbRecord = records.find((record) =>
+    Number.isSafeInteger(record.tmdbId) && record.tmdbId > 0
+  ) || firstRecord;
+  void renderTmdbMetadata(tmdbRecord);
 
   const fragment = document.createDocumentFragment();
   for (const record of [...records].sort((left, right) =>
