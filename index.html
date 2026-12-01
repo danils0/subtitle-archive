@@ -25,13 +25,13 @@
     <section aria-labelledby="search-heading">
       <h2 id="search-heading">Search and filter</h2>
       <form id="search-form" action="index.html" method="get">
-        <label for="search-query">Search the catalogue</label>
-        <input id="search-query" name="q" type="search" list="title-suggestions"
-          placeholder="Title, year, language, release…">
-        <datalist id="title-suggestions"></datalist>
-
         <fieldset>
-          <legend>Filter results</legend>
+          <legend>Search the catalogue</legend>
+          <label for="search-query">Search</label>
+          <input id="search-query" name="q" type="search" list="title-suggestions"
+            placeholder="Title, year, language, release…">
+          <datalist id="title-suggestions"></datalist>
+
           <div class="filter-row">
             <label for="type-filter">Media type
               <select id="type-filter" name="type">
@@ -54,8 +54,8 @@
               </select>
             </label>
           </div>
+          <button type="reset">Clear filters</button>
         </fieldset>
-        <button type="reset">Clear filters</button>
       </form>
     </section>
 
