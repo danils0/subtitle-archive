@@ -1,0 +1,19 @@
+# Local TMDB configuration (contains a client-visible API key)
+js/config.js
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.orig
