@@ -22,7 +22,7 @@ function normalize(value) {
     .normalize("NFKC")
     .trim()
     .replace(/\s+/gu, " ")
-    .toLocaleLowerCase();
+    .toLowerCase();
 }
 
 function compareText(left, right) {
