@@ -94,7 +94,7 @@ function renderSeasons(seriesSlug, records) {
       ? "Specials"
       : `Season ${String(seasonNumber).padStart(2, "0")}`;
 
-    summary.textContent = `${seasonName} (${episodeNumbers.length} ${episodeNumbers.length === 1 ? "episode" : "episodes"})`;
+    summary.textContent = `${seasonName} — ${episodeNumbers.length} ${episodeNumbers.length === 1 ? "episode" : "episodes"}`;
 
     for (const episodeNumber of episodeNumbers) {
       episodeList.append(
