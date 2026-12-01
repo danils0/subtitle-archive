@@ -155,7 +155,10 @@ function renderMovie(records) {
   titleElement.textContent = movie.title;
   renderMetadata(movie.year);
   tmdbSection.hidden = true;
-  void renderTmdbMetadata(movie);
+  const tmdbRecord = records.find((record) =>
+    Number.isSafeInteger(record.tmdbId) && record.tmdbId > 0
+  ) || movie;
+  void renderTmdbMetadata(tmdbRecord);
 
   const fragment = document.createDocumentFragment();
 
