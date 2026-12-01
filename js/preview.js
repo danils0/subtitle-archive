@@ -366,6 +366,22 @@ export function createPreviewController(dialog) {
     loadPreview();
   }
 
+  dialog.addEventListener("click", (event) => {
+    if (event.target !== dialog) {
+      return;
+    }
+
+    const bounds = dialog.getBoundingClientRect();
+    const clickedOutside = event.clientX < bounds.left
+      || event.clientX > bounds.right
+      || event.clientY < bounds.top
+      || event.clientY > bounds.bottom;
+
+    if (clickedOutside) {
+      dialog.close();
+    }
+  });
+
   dialog.addEventListener("close", () => {
     requestNumber += 1;
     activeRecord = null;
