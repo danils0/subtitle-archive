@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn about the Subtitle Archive and how to contribute subtitle files.">
+  <title>About and contribute — Subtitle Archive</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <p><a href="index.html">Subtitle Archive</a></p>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html" aria-current="page">About and contribute</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h1>About Subtitle Archive</h1>
+    <p>Subtitle Archive is a community-maintained collection of subtitle files for films and television episodes. Visitors can search the catalogue, preview subtitle text, and download the original files.</p>
+
+    <section aria-labelledby="formats-heading">
+      <h2 id="formats-heading">Supported formats</h2>
+      <ul>
+        <li>SubRip (<code>.srt</code>)</li>
+        <li>Advanced SubStation Alpha (<code>.ass</code>)</li>
+        <li>WebVTT (<code>.vtt</code>)</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="conventions-heading">
+      <h2 id="conventions-heading">File and metadata conventions</h2>
+      <p>Each subtitle file is a separate archive entry. Language, format, and release variants are recorded independently. Film files are grouped by film; television files are grouped by series, season, and episode.</p>
+      <p>Contributors should use stable lowercase slugs, include the appropriate language and format in the filename, and provide accurate title, year, episode, and release metadata where known.</p>
+    </section>
+
+    <section aria-labelledby="provenance-heading">
+      <h2 id="provenance-heading">Attribution and provenance</h2>
+      <p>Only contribute files you are permitted to share. Include accurate source and attribution information where available, and do not claim an unknown source or encoding as verified.</p>
+    </section>
+
+    <section aria-labelledby="contribute-heading">
+      <h2 id="contribute-heading">How to contribute</h2>
+      <ol>
+        <li>Fork or check out the <a href="https://github.com/danils0/subtitle-archive">Subtitle Archive repository</a>.</li>
+        <li>Add the subtitle file in the correct <code>subs/movies/</code> or <code>subs/tv/</code> directory.</li>
+        <li>Add one matching record to <code>data/subtitles.json</code>, following the documented schema.</li>
+        <li>Open a pull request containing both the subtitle asset and its catalogue record.</li>
+        <li>Describe the file's provenance and any relevant release or encoding details for review.</li>
+      </ol>
+      <p><strong>This website is read-only.</strong> It does not upload files or write to the repository. Contributions are reviewed and merged through GitHub.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="index.html">Return to the archive</a></p>
+  </footer>
+</body>
+</html>
