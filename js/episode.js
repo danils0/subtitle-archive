@@ -1,10 +1,14 @@
 import { loadCatalogue } from "./data.js";
+import { createPreviewController } from "./preview.js";
 
 const titleElement = document.querySelector("#episode-title");
 const statusElement = document.querySelector("#episode-status");
 const metadataElement = document.querySelector("#episode-metadata");
 const subtitlesElement = document.querySelector("#episode-subtitles");
 const seriesBackLink = document.querySelector("#series-back-link");
+const previewController = createPreviewController(
+  document.querySelector("#subtitle-preview-dialog")
+);
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const INTEGER_PATTERN = /^\d+$/;
@@ -84,7 +88,8 @@ function renderMetadata(record) {
 function createVariantItem(record) {
   const item = document.createElement("li");
   const description = document.createElement("p");
-  const previewLink = document.createElement("a");
+  const previewButton = document.createElement("button");
+  const sourceLink = document.createElement("a");
   const downloadLink = document.createElement("a");
   const fileUrl = new URL(record.file, document.baseURI);
   const language = record.languageName
@@ -98,16 +103,27 @@ function createVariantItem(record) {
 
   description.textContent = details.join(" · ");
 
-  previewLink.href = fileUrl.href;
-  previewLink.target = "_blank";
-  previewLink.rel = "noopener";
-  previewLink.textContent = "Preview";
+  previewButton.type = "button";
+  previewButton.textContent = "Preview";
+  previewButton.addEventListener("click", () => previewController.open(record));
+
+  sourceLink.href = fileUrl.href;
+  sourceLink.target = "_blank";
+  sourceLink.rel = "noopener";
+  sourceLink.textContent = "Open source";
 
   downloadLink.href = fileUrl.href;
   downloadLink.download = record.file.split("/").at(-1);
   downloadLink.textContent = "Download";
 
-  item.append(description, previewLink, " · ", downloadLink);
+  item.append(
+    description,
+    previewButton,
+    " · ",
+    sourceLink,
+    " · ",
+    downloadLink
+  );
   return item;
 }
 
