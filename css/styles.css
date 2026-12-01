@@ -45,6 +45,21 @@ label {
   gap: 0.25rem;
 }
 
+.search-row {
+  display: flex;
+  align-items: end;
+  gap: 0.5rem;
+}
+
+.search-row label {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-row input {
+  width: 100%;
+}
+
 input,
 select,
 button {
