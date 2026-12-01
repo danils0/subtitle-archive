@@ -35,7 +35,7 @@ main {
 }
 
 .search-section {
-  max-width: 52rem;
+  max-width: none;
 }
 
 .results-section {
@@ -64,12 +64,14 @@ label {
 }
 
 .search-row label {
-  flex: 1;
+  flex: 1 1 18rem;
   min-width: 0;
 }
 
 .search-row input {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
 }
 
 input,
