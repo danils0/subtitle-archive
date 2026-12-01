@@ -235,6 +235,7 @@ async function loadAndRender(forceReload = false) {
 
 form.addEventListener("submit", (event) => {
   event.preventDefault();
+  renderResults();
 });
 
 form.addEventListener("reset", () => {
