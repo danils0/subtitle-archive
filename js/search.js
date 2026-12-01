@@ -6,7 +6,7 @@ const typeFilter = document.querySelector("#type-filter");
 const languageFilter = document.querySelector("#language-filter");
 const formatFilter = document.querySelector("#format-filter");
 const suggestions = document.querySelector("#title-suggestions");
-const resultsList = document.querySelector("#results-list");
+const resultsTableBody = document.querySelector("#results-table-body");
 const resultCount = document.querySelector("#result-count");
 const catalogueStatus = document.querySelector("#catalogue-status");
 
@@ -126,31 +126,45 @@ function getFilteredRecords() {
     .sort(compareRecords);
 }
 
-function createResultDescription(record) {
-  const parts = [record.type === "movie" ? "Film" : "TV episode"];
+function createResultRow(record) {
+  const row = document.createElement("tr");
+  const titleCell = document.createElement("th");
+  const titleLink = document.createElement("a");
+  const yearCell = document.createElement("td");
+  const typeCell = document.createElement("td");
+  const episodeCell = document.createElement("td");
+  const languageCell = document.createElement("td");
+  const formatCell = document.createElement("td");
+  const releaseCell = document.createElement("td");
+  const detailPage = record.type === "movie" ? "movie.html" : "series.html";
+  const detailId = record.type === "movie"
+    ? record.movie.slug
+    : record.series.slug;
+  const detailUrl = new URL(detailPage, document.baseURI);
 
-  if (record.year) {
-    parts.push(String(record.year));
-  }
+  detailUrl.searchParams.set("id", detailId);
+  titleLink.href = detailUrl.href;
+  titleLink.textContent = record.title;
+  titleCell.scope = "row";
+  titleCell.append(titleLink);
+
+  yearCell.textContent = record.year ? String(record.year) : "—";
+  typeCell.textContent = record.type === "movie" ? "Film" : "TV episode";
 
   if (record.type === "episode") {
     const season = String(record.season).padStart(2, "0");
     const episode = String(record.episode).padStart(2, "0");
-    parts.push(`S${season}E${episode}`);
-
-    if (record.episodeTitle) {
-      parts.push(record.episodeTitle);
-    }
+    episodeCell.textContent = `S${season}E${episode}${record.episodeTitle ? ` — ${record.episodeTitle}` : ""}`;
+  } else {
+    episodeCell.textContent = "—";
   }
 
-  parts.push(record.languageName || record.language);
-  parts.push(record.format.toUpperCase());
+  languageCell.textContent = record.languageName || record.language;
+  formatCell.textContent = record.format.toUpperCase();
+  releaseCell.textContent = record.release || "—";
+  row.append(titleCell, yearCell, typeCell, episodeCell, languageCell, formatCell, releaseCell);
 
-  if (record.release) {
-    parts.push(record.release);
-  }
-
-  return parts.join(" · ");
+  return row;
 }
 
 function renderResults() {
@@ -160,32 +174,21 @@ function renderResults() {
   resultCount.textContent = `${matches.length} ${matches.length === 1 ? "subtitle" : "subtitles"} found.`;
 
   if (matches.length === 0) {
-    const item = document.createElement("li");
-    item.textContent = subtitles.length === 0
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 7;
+    cell.textContent = subtitles.length === 0
       ? "No subtitles have been added to the archive yet."
       : "No subtitles match your search and filters.";
-    fragment.append(item);
+    row.append(cell);
+    fragment.append(row);
   } else {
     for (const record of matches) {
-      const item = document.createElement("li");
-      const titleLink = document.createElement("a");
-      const description = document.createElement("p");
-      const detailPage = record.type === "movie" ? "movie.html" : "series.html";
-      const detailId = record.type === "movie"
-        ? record.movie.slug
-        : record.series.slug;
-      const detailUrl = new URL(detailPage, document.baseURI);
-
-      detailUrl.searchParams.set("id", detailId);
-      titleLink.href = detailUrl.href;
-      titleLink.textContent = record.title;
-      description.textContent = createResultDescription(record);
-      item.append(titleLink, description);
-      fragment.append(item);
+      fragment.append(createResultRow(record));
     }
   }
 
-  resultsList.replaceChildren(fragment);
+  resultsTableBody.replaceChildren(fragment);
 }
 
 function handleFilterChange() {
@@ -209,7 +212,7 @@ function showLoadError(error) {
   });
 
   catalogueStatus.append(message, " ", retryButton);
-  resultsList.replaceChildren();
+  resultsTableBody.replaceChildren();
 }
 
 async function loadAndRender(forceReload = false) {
