@@ -91,18 +91,3 @@ td {
   max-width: 100%;
   height: auto;
 }
-
-.action-control {
-  display: inline-block;
-  box-sizing: border-box;
-  min-height: 2rem;
-  padding: 0.15rem 0.45rem;
-  border: 1px solid ButtonBorder;
-  border-radius: 0.2rem;
-  background: ButtonFace;
-  color: ButtonText;
-  font: inherit;
-  line-height: inherit;
-  text-align: center;
-  text-decoration: none;
-}
