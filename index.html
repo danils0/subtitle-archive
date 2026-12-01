@@ -26,16 +26,19 @@
       <h2 id="search-heading">Search</h2>
       <search>
         <form id="search-form" action="index.html" method="get">
-          <div class="search-row">
-            <label for="search-query">Search terms
-              <input id="search-query" name="q" type="search" list="title-suggestions"
-                placeholder="Title, year, language, release…">
-            </label>
-            <button type="submit">Search</button>
-          </div>
-          <datalist id="title-suggestions"></datalist>
+          <fieldset class="search-group">
+            <legend>Search</legend>
+            <div class="search-row">
+              <label for="search-query">Search terms
+                <input id="search-query" name="q" type="search" list="title-suggestions"
+                  placeholder="Title, year, language, release…">
+              </label>
+              <button type="submit">Search</button>
+            </div>
+            <datalist id="title-suggestions"></datalist>
+          </fieldset>
 
-          <fieldset>
+          <fieldset class="filter-group">
             <legend>Filters</legend>
             <div class="filter-row">
               <label for="type-filter">Media type
