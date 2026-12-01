@@ -1,0 +1,250 @@
+const SUPPORTED_FORMATS = new Set(["srt", "ass", "vtt"]);
+const MANUAL_ENCODINGS = [
+  "windows-1252",
+  "windows-1251",
+  "shift_jis",
+  "euc-kr",
+  "gb18030"
+];
+
+const BYTE_ORDER_MARKS = [
+  { label: "utf-8", bytes: [0xef, 0xbb, 0xbf], offset: 3 },
+  { label: "utf-16le", bytes: [0xff, 0xfe], offset: 2 },
+  { label: "utf-16be", bytes: [0xfe, 0xff], offset: 2 }
+];
+
+export class SubtitlePreviewError extends Error {
+  constructor(message, code, cause) {
+    super(message);
+    this.name = "SubtitlePreviewError";
+    this.code = code;
+
+    if (cause !== undefined) {
+      this.cause = cause;
+    }
+  }
+}
+
+function toBytes(buffer) {
+  if (buffer instanceof ArrayBuffer) {
+    return new Uint8Array(buffer);
+  }
+
+  if (ArrayBuffer.isView(buffer)) {
+    return new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+  }
+
+  throw new SubtitlePreviewError(
+    "Subtitle data must be provided as an ArrayBuffer or typed-array view.",
+    "INVALID_DATA"
+  );
+}
+
+function detectByteOrderMark(bytes) {
+  for (const mark of BYTE_ORDER_MARKS) {
+    if (mark.bytes.every((byte, index) => bytes[index] === byte)) {
+      return mark;
+    }
+  }
+
+  return null;
+}
+
+function normalizeText(text) {
+  return text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+}
+
+function createDecoder(encoding) {
+  try {
+    return new TextDecoder(encoding, {
+      fatal: true,
+      ignoreBOM: true
+    });
+  } catch (error) {
+    if (error instanceof RangeError) {
+      throw new SubtitlePreviewError(
+        `The browser does not support the "${encoding}" encoding.`,
+        "UNSUPPORTED_ENCODING",
+        error
+      );
+    }
+
+    throw new SubtitlePreviewError(
+      "A text decoder could not be created for the selected encoding.",
+      "DECODER_ERROR",
+      error
+    );
+  }
+}
+
+function decodeBytes(bytes, offset, encoding) {
+  const decoder = createDecoder(encoding);
+
+  try {
+    const text = decoder.decode(bytes.subarray(offset));
+    return {
+      text: normalizeText(text),
+      encoding
+    };
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new SubtitlePreviewError(
+        `The subtitle file contains byte sequences that are invalid for ${encoding}. Try a different encoding.`,
+        "DECODE_FAILED",
+        error
+      );
+    }
+
+    throw new SubtitlePreviewError(
+      "The subtitle file could not be decoded.",
+      "DECODE_FAILED",
+      error
+    );
+  }
+}
+
+export function getSupportedManualEncodings() {
+  return MANUAL_ENCODINGS.filter((encoding) => {
+    try {
+      new TextDecoder(encoding);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+export function decodeSubtitle(buffer, {
+  encodingHint = null,
+  encodingOverride = null
+} = {}) {
+  const bytes = toBytes(buffer);
+  const byteOrderMark = detectByteOrderMark(bytes);
+
+  if (byteOrderMark) {
+    return {
+      ...decodeBytes(bytes, byteOrderMark.offset, byteOrderMark.label),
+      source: "byte-order mark"
+    };
+  }
+
+  const encoding = encodingOverride || encodingHint || "utf-8";
+  const decoded = decodeBytes(bytes, 0, encoding);
+
+  return {
+    ...decoded,
+    source: encodingOverride
+      ? "manual selection"
+      : encodingHint
+        ? "catalogue hint"
+        : "default UTF-8"
+  };
+}
+
+function validateSubtitleRecord(record) {
+  if (!record || typeof record !== "object") {
+    throw new SubtitlePreviewError(
+      "A valid subtitle catalogue record is required.",
+      "INVALID_RECORD"
+    );
+  }
+
+  const { file, format } = record;
+
+  if (
+    typeof file !== "string"
+    || !file.startsWith("subs/")
+    || file.startsWith("/")
+    || file.includes("\\")
+    || file.includes("%")
+    || file.includes("?")
+    || file.includes("#")
+    || file.includes(":")
+    || /[\u0000-\u0020\u007f]/.test(file)
+  ) {
+    throw new SubtitlePreviewError(
+      "The subtitle path is not a safe repository-relative path.",
+      "INVALID_PATH"
+    );
+  }
+
+  const segments = file.split("/");
+  if (
+    segments.some((segment) => segment === "" || segment === "." || segment === "..")
+    || segments.length < 4
+  ) {
+    throw new SubtitlePreviewError(
+      "The subtitle path contains an invalid path segment.",
+      "INVALID_PATH"
+    );
+  }
+
+  const extension = file.slice(file.lastIndexOf(".") + 1);
+  if (!SUPPORTED_FORMATS.has(format) || extension !== format) {
+    throw new SubtitlePreviewError(
+      "The subtitle format must be SRT, ASS, or WebVTT and match the file extension.",
+      "UNSUPPORTED_FORMAT"
+    );
+  }
+
+  return file;
+}
+
+export async function fetchSubtitle(record, {
+  signal,
+  encodingOverride = null
+} = {}) {
+  const file = validateSubtitleRecord(record);
+  const fileUrl = new URL(file, document.baseURI);
+
+  if (fileUrl.origin !== window.location.origin) {
+    throw new SubtitlePreviewError(
+      "Subtitle previews can only load files from this archive.",
+      "INVALID_URL"
+    );
+  }
+
+  let response;
+
+  try {
+    response = await fetch(fileUrl.href, { signal });
+  } catch (error) {
+    if (error && error.name === "AbortError") {
+      throw error;
+    }
+
+    throw new SubtitlePreviewError(
+      "The subtitle file could not be reached. Check your connection and try again.",
+      "NETWORK_ERROR",
+      error
+    );
+  }
+
+  if (!response.ok) {
+    throw new SubtitlePreviewError(
+      `The subtitle request failed with HTTP ${response.status} ${response.statusText}.`,
+      "HTTP_ERROR"
+    );
+  }
+
+  let buffer;
+
+  try {
+    buffer = await response.arrayBuffer();
+  } catch (error) {
+    throw new SubtitlePreviewError(
+      "The subtitle response could not be read.",
+      "READ_ERROR",
+      error
+    );
+  }
+
+  return {
+    ...decodeSubtitle(buffer, {
+      encodingHint: record.encoding || null,
+      encodingOverride
+    }),
+    file,
+    format: record.format
+  };
+}
