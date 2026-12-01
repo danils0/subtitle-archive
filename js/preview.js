@@ -262,3 +262,124 @@ export async function fetchSubtitle(record, {
     format: record.format
   };
 }
+
+export function createPreviewController(dialog) {
+  if (!(dialog instanceof HTMLDialogElement)) {
+    throw new TypeError("A native dialog element is required for subtitle previews.");
+  }
+
+  const title = dialog.querySelector("#subtitle-preview-title");
+  const status = dialog.querySelector("#subtitle-preview-status");
+  const encodingSelect = dialog.querySelector("#subtitle-preview-encoding");
+  const textElement = dialog.querySelector("#subtitle-preview-text");
+  const sourceDetails = dialog.querySelector("#subtitle-preview-details");
+  const sourcePath = dialog.querySelector("#subtitle-preview-path");
+  const sourceLink = dialog.querySelector("#subtitle-preview-source");
+  const downloadLink = dialog.querySelector("#subtitle-preview-download");
+
+  if (
+    !title
+    || !status
+    || !encodingSelect
+    || !textElement
+    || !sourceDetails
+    || !sourcePath
+    || !sourceLink
+    || !downloadLink
+  ) {
+    throw new Error("The subtitle preview dialog is missing required elements.");
+  }
+
+  const automaticOption = document.createElement("option");
+  automaticOption.value = "";
+  automaticOption.textContent = "Automatic (BOM, catalogue hint, or UTF-8)";
+  encodingSelect.replaceChildren(automaticOption);
+
+  for (const encoding of getSupportedManualEncodings()) {
+    const option = document.createElement("option");
+    option.value = encoding;
+    option.textContent = encoding;
+    encodingSelect.append(option);
+  }
+
+  let activeRecord = null;
+  let requestNumber = 0;
+
+  async function loadPreview(encodingOverride = null) {
+    const request = ++requestNumber;
+    status.textContent = "Loading subtitle preview…";
+    textElement.textContent = "";
+    sourceDetails.hidden = true;
+
+    try {
+      const result = await fetchSubtitle(activeRecord, { encodingOverride });
+
+      if (request !== requestNumber) {
+        return;
+      }
+
+      textElement.textContent = result.text;
+      status.textContent = `Preview decoded as ${result.encoding} (${result.source}).`;
+      sourcePath.textContent = result.file;
+      sourceDetails.hidden = false;
+    } catch (error) {
+      if (request !== requestNumber) {
+        return;
+      }
+
+      if (error && error.name === "AbortError") {
+        return;
+      }
+
+      status.textContent = error instanceof Error
+        ? error.message
+        : "The subtitle preview could not be loaded.";
+      textElement.textContent = "";
+    }
+  }
+
+  encodingSelect.addEventListener("change", () => {
+    if (activeRecord && encodingSelect.value) {
+      loadPreview(encodingSelect.value);
+    }
+  });
+
+  function open(record) {
+    activeRecord = record;
+    requestNumber += 1;
+
+    const fileUrl = new URL(record.file, document.baseURI);
+    const language = record.languageName
+      ? `${record.languageName} (${record.language})`
+      : record.language;
+
+    title.textContent = `Subtitle preview — ${language}, ${record.format.toUpperCase()}`;
+    status.textContent = "Preparing subtitle preview…";
+    textElement.textContent = "";
+    encodingSelect.value = "";
+    sourcePath.textContent = record.file;
+    sourceLink.href = fileUrl.href;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener";
+    downloadLink.href = fileUrl.href;
+    downloadLink.download = record.file.split("/").at(-1);
+
+    if (typeof dialog.showModal !== "function") {
+      status.textContent = "This browser does not support the preview dialog. Use the source-file link to open the original subtitle.";
+      return;
+    }
+
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    loadPreview();
+  }
+
+  dialog.addEventListener("close", () => {
+    requestNumber += 1;
+    activeRecord = null;
+  });
+
+  return { open };
+}
