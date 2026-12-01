@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Learn about the Subtitle Archive and how to contribute subtitle files.">
+  <meta name="description" content="Learn about the Subtitle Archive, its file conventions, and how to contribute subtitle files through GitHub.">
   <title>About and contribute — Subtitle Archive</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -20,28 +20,164 @@
 
   <main>
     <h1>About Subtitle Archive</h1>
-    <p>Subtitle Archive is a community-maintained collection of subtitle files for films and television episodes. Visitors can search the catalogue, preview subtitle text, and download the original files.</p>
+    <p>
+      Subtitle Archive is a community-maintained collection of subtitle files
+      for films and television episodes. Visitors can search the catalogue,
+      inspect subtitle text previews, and download original files.
+    </p>
+    <p>
+      The archive is a static website hosted with GitHub Pages. It has no
+      accounts, database, upload service, or server-side write API. Its public
+      catalogue is <a href="data/subtitles.json">data/subtitles.json</a>, and
+      subtitle assets are stored in the repository.
+    </p>
 
     <section aria-labelledby="formats-heading">
-      <h2 id="formats-heading">Supported formats</h2>
+      <h2 id="formats-heading">Supported subtitle formats</h2>
       <ul>
-        <li>SubRip (<code>.srt</code>)</li>
-        <li>Advanced SubStation Alpha (<code>.ass</code>)</li>
-        <li>WebVTT (<code>.vtt</code>)</li>
+        <li>
+          <strong>SubRip (<code>.srt</code>)</strong> — numbered subtitle cues
+          with timestamps and text.
+        </li>
+        <li>
+          <strong>Advanced SubStation Alpha (<code>.ass</code>)</strong> —
+          script metadata, styles, and dialogue. The archive preview displays
+          the source as plain text; it does not render ASS styling.
+        </li>
+        <li>
+          <strong>WebVTT (<code>.vtt</code>)</strong> — Web Video Text Tracks
+          cues, timestamps, and optional cue metadata.
+        </li>
       </ul>
+      <p>
+        Previewing does not convert or modify a source file. Downloads provide
+        the original committed asset.
+      </p>
     </section>
 
-    <section aria-labelledby="conventions-heading">
-      <h2 id="conventions-heading">File and metadata conventions</h2>
-      <p>Each subtitle file is a separate archive entry. Language, format, and release variants are recorded independently. Film files are grouped by film; television files are grouped by series, season, and episode.</p>
-      <p>Contributors should use stable lowercase slugs, include the appropriate language and format in the filename, and provide accurate title, year, episode, and release metadata where known.</p>
+    <section aria-labelledby="language-heading">
+      <h2 id="language-heading">Language and release metadata</h2>
+      <p>
+        Each subtitle file has its own catalogue record. Use a BCP 47 language
+        tag where possible, such as <code>en</code>, <code>uk</code>, or
+        <code>pt-BR</code>. Add a human-readable language name when known.
+      </p>
+      <p>
+        Record the film or series title and year accurately. For television,
+        also provide the season and episode numbers; season <code>00</code>
+        is reserved for specials. A release label may distinguish variants
+        when its source is known. Add an encoding hint only when it has been
+        verified; otherwise omit it rather than guessing.
+      </p>
+      <p>
+        Different languages, formats, and release variants are separate
+        catalogue entries, each pointing to exactly one subtitle file.
+      </p>
+    </section>
+
+    <section aria-labelledby="paths-heading">
+      <h2 id="paths-heading">Directory and filename conventions</h2>
+      <p>
+        Use stable lowercase ASCII slugs with hyphens. Keep a slug stable when
+        a display title changes, and include a year when needed to distinguish
+        films or series with the same name.
+      </p>
+      <h3>Films</h3>
+      <p>Store film subtitles in <code>subs/movies/&lt;movie-slug&gt;/</code>.</p>
+      <p>
+        Use the pattern
+        <code>&lt;movie-slug&gt;.&lt;language&gt;[.&lt;release-slug&gt;].&lt;format&gt;</code>.
+        For example:
+      </p>
+      <pre><code>subs/movies/arrival-2016/arrival-2016.en.srt
+subs/movies/arrival-2016/arrival-2016.uk.ass</code></pre>
+
+      <h3>Television episodes</h3>
+      <p>
+        Store episode subtitles in
+        <code>subs/tv/&lt;series-slug&gt;/season-&lt;NN&gt;/</code>.
+        Use a lowercase, zero-padded <code>s&lt;NN&gt;e&lt;NN&gt;</code> token
+        in each filename. The filename pattern is
+        <code>&lt;series-slug&gt;.s&lt;NN&gt;e&lt;NN&gt;.&lt;language&gt;[.&lt;release-slug&gt;].&lt;format&gt;</code>.
+      </p>
+      <pre><code>subs/tv/dark/season-02/dark.s02e03.en.vtt
+subs/tv/dark/season-02/dark.s02e03.en.web-dl.srt
+subs/tv/dark/season-00/dark.s00e01.en.srt</code></pre>
+      <p>
+        One episode subtitle asset must represent one episode. Multi-episode
+        files and shows without season/episode numbering are not supported by
+        the current catalogue schema. Preserve the original file bytes and
+        use forward slashes in repository-relative paths.
+      </p>
     </section>
 
     <section aria-labelledby="provenance-heading">
-      <h2 id="provenance-heading">Attribution and provenance</h2>
-      <p>Only contribute files you are permitted to share. Include accurate source and attribution information where available, and do not claim an unknown source or encoding as verified.</p>
+      <h2 id="provenance-heading">Provenance and sharing permissions</h2>
+      <p>
+        Only submit subtitle files that you are legally permitted to share.
+        Include an accurate source or attribution note where available, and
+        describe relevant release details. Do not invent a source, claim
+        ownership you do not have, or mark an uncertain encoding as verified.
+      </p>
+      <p>
+        The maintainer may ask for clarification or decline contributions
+        whose provenance, permissions, file integrity, or metadata cannot be
+        established.
+      </p>
     </section>
 
+    <section aria-labelledby="contribute-heading">
+      <h2 id="contribute-heading">How to contribute with a pull request</h2>
+      <p>
+        Pull Requests (PRs) are the primary contribution method. A PR must
+        contain both the subtitle asset and its matching catalogue record in
+        the same change.
+      </p>
+      <ol>
+        <li>
+          Open the
+          <a href="https://github.com/danils0/subtitle-archive">repository</a>
+          and fork it, or create a branch if you have write access.
+        </li>
+        <li>
+          Choose the correct film or series slug and add the subtitle file
+          under the directory structure described above.
+        </li>
+        <li>
+          Edit <code>data/subtitles.json</code> and add exactly one matching
+          record. Follow the field definitions and integrity rules in the
+          <a href="https://github.com/danils0/subtitle-archive/blob/main/docs/SPEC.md">project specification</a>.
+        </li>
+        <li>
+          Check that the record has a unique <code>id</code> and
+          <code>file</code> path, that its path and extension match the asset,
+          and that all required film or episode fields are present.
+        </li>
+        <li>
+          Commit the subtitle file and catalogue update together, then open a
+          <a href="https://github.com/danils0/subtitle-archive/compare">pull request</a>
+          against the repository's <code>main</code> branch.
+        </li>
+        <li>
+          In the PR description, identify the title and language, summarize
+          the file's provenance and permissions, and note any known release
+          or encoding details. Respond to review feedback if changes are
+          requested.
+        </li>
+      </ol>
+      <p>
+        Before submitting, verify that the JSON is valid, the subtitle file
+        opens as expected, and the PR includes both required files. Do not
+        add a catalogue entry for an asset that is not included in the same
+        contribution.
+      </p>
+      <p>
+        <strong>The website is read-only.</strong> It does not upload files,
+        edit the catalogue, or write to GitHub. Contributions are reviewed
+        and merged through GitHub; never provide a GitHub token or other
+        secret to this website.
+      </p>
+    </section>
 
     <section aria-labelledby="tmdb-attribution-heading">
       <h2 id="tmdb-attribution-heading">TMDB attribution</h2>
@@ -57,18 +193,6 @@
       </p>
       <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
       <p><a href="https://www.themoviedb.org/about/logos-attribution">TMDB logos and attribution guidelines</a></p>
-    </section>
-
-    <section aria-labelledby="contribute-heading">
-      <h2 id="contribute-heading">How to contribute</h2>
-      <ol>
-        <li>Fork or check out the <a href="https://github.com/danils0/subtitle-archive">Subtitle Archive repository</a>.</li>
-        <li>Add the subtitle file in the correct <code>subs/movies/</code> or <code>subs/tv/</code> directory.</li>
-        <li>Add one matching record to <code>data/subtitles.json</code>, following the documented schema.</li>
-        <li>Open a pull request containing both the subtitle asset and its catalogue record.</li>
-        <li>Describe the file's provenance and any relevant release or encoding details for review.</li>
-      </ol>
-      <p><strong>This website is read-only.</strong> It does not upload files or write to the repository. Contributions are reviewed and merged through GitHub.</p>
     </section>
   </main>
 
