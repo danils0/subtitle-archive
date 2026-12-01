@@ -344,7 +344,6 @@ export function createPreviewController(dialog) {
     activeRecord = record;
     requestNumber += 1;
 
-    const fileUrl = new URL(record.file, document.baseURI);
     const language = record.languageName
       ? `${record.languageName} (${record.language})`
       : record.language;
