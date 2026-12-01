@@ -78,6 +78,33 @@ function createVariantItem(record) {
   sourceLink.target = "_blank";
   sourceLink.rel = "noopener";
   sourceLink.textContent = "Open source";
+  sourceLink.addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    const sourceWindow = window.open("about:blank", "_blank");
+    if (!sourceWindow) {
+      window.location.assign(fileUrl.href);
+      return;
+    }
+
+    sourceWindow.opener = null;
+
+    try {
+      const response = await fetch(fileUrl.href);
+      if (!response.ok) {
+        throw new Error(`The source request failed with HTTP ${response.status}.`);
+      }
+
+      const sourceBlob = await response.blob();
+      const textBlob = new Blob([sourceBlob], { type: "text/plain" });
+      const objectUrl = URL.createObjectURL(textBlob);
+
+      sourceWindow.location.href = objectUrl;
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+    } catch {
+      sourceWindow.location.href = fileUrl.href;
+    }
+  });
 
   downloadLink.href = fileUrl.href;
   downloadLink.download = record.file.split("/").at(-1);
