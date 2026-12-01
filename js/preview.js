@@ -264,7 +264,7 @@ export async function fetchSubtitle(record, {
 }
 
 export function createPreviewController(dialog) {
-  if (!(dialog instanceof HTMLDialogElement)) {
+  if (!dialog || typeof dialog.querySelector !== "function") {
     throw new TypeError("A native dialog element is required for subtitle previews.");
   }
 
@@ -339,8 +339,8 @@ export function createPreviewController(dialog) {
   }
 
   encodingSelect.addEventListener("change", () => {
-    if (activeRecord && encodingSelect.value) {
-      loadPreview(encodingSelect.value);
+    if (activeRecord) {
+      loadPreview(encodingSelect.value || null);
     }
   });
 
