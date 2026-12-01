@@ -169,17 +169,31 @@ function validateSubtitleRecord(record) {
   }
 
   const segments = file.split("/");
+  const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  const filename = segments.at(-1);
+  const isMoviePath = segments.length === 4
+    && segments[0] === "subs"
+    && segments[1] === "movies"
+    && slugPattern.test(segments[2]);
+  const isEpisodePath = segments.length === 5
+    && segments[0] === "subs"
+    && segments[1] === "tv"
+    && slugPattern.test(segments[2])
+    && /^season-\\d{2,}$/.test(segments[3]);
+
   if (
     segments.some((segment) => segment === "" || segment === "." || segment === "..")
-    || segments.length < 4
+    || (!isMoviePath && !isEpisodePath)
+    || !/^[a-z0-9][a-z0-9.-]*\\.(srt|ass|vtt)$/.test(filename)
+    || filename.includes("..")
   ) {
     throw new SubtitlePreviewError(
-      "The subtitle path contains an invalid path segment.",
+      "The subtitle path is not a valid archive asset path.",
       "INVALID_PATH"
     );
   }
 
-  const extension = file.slice(file.lastIndexOf(".") + 1);
+  const extension = filename.slice(filename.lastIndexOf(".") + 1);
   if (!SUPPORTED_FORMATS.has(format) || extension !== format) {
     throw new SubtitlePreviewError(
       "The subtitle format must be SRT, ASS, or WebVTT and match the file extension.",
