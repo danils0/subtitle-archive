@@ -697,6 +697,171 @@ Limitations:
 - Browser checks above were performed by the project owner; they were not independently run by the assistant.
 - The full encoding matrix (all BOM variants, all supported manual alternatives, and every error class) and assistive-technology announcement behavior were not individually confirmed in this browser session. Do not treat those untested cases as passed.
 
+
+### Phase 12 — Native-first TV series detail page refinement
+
+This phase refines `series.html` so the identity of a series is clear, archived episodes are the primary content, and optional TMDB information remains secondary. Preserve the existing static architecture, catalogue schema, episode navigation, native disclosure behavior, and visual principles in `docs/SPEC.md`. This phase must not change the movie page, episode page, catalogue records, subtitle assets, or shared functionality unrelated to the series page.
+
+**Confirmed design direction**
+- Present the series title, available year, and archive-coverage summary together as one introductory identity area.
+- Remove the separate `Series information` section because the year is the only catalogue metadata currently shown there.
+- Put `Seasons and episodes` immediately after the identity area and before optional TMDB information.
+- Retain native `<details>` / `<summary>` season groups and a semantic `<ul>` of episode links. Do not replace them with a custom accordion, a table, cards, or a season selector.
+- Keep episode identifiers in the `S<NN>E<NN>` form, show an episode title when one is available, and show the number of subtitle variants as secondary text.
+- Display Season 00 as `Specials`; retain its `S00E<NN>` episode identifiers.
+- Open the only available season by default; when multiple seasons exist, leave them collapsed. Each season remains independently expandable.
+- Keep TMDB optional and place it after the archive content. It must not be required for browsing episodes.
+- Use only minimal, page-scoped CSS for grouping, spacing, and long-text wrapping.
+
+#### Task 12.1 — Group series identity and establish the page content order
+
+**Files**
+- `series.html`
+- `js/series.js`
+
+**Scope**
+- Add a semantic introductory `<header class="series-heading">` within `<main>`, containing the existing series `h1`, year metadata `dl`, and archive status paragraph.
+- Move the existing `#series-title`, `#series-metadata`, and `#series-status` elements into that identity area while preserving their IDs and JavaScript hooks.
+- Remove the separate `Series information` section and its heading.
+- Keep one page-level `h1`. Retain the existing live status semantics and loading, not-found, and catalogue-error behavior.
+- Render the year only when the selected series has a valid year. Do not display a placeholder such as `Not available` when the year is absent.
+- Place the `Seasons and episodes` section immediately after the identity area.
+- Move the existing optional `#tmdb-section` after the seasons section. Preserve its IDs, attribution, and hidden initial state.
+- Keep the existing site header, navigation, page description, and module loading unchanged.
+
+**Acceptance criteria**
+- The series title, optional year, and status summary form one introductory identity area.
+- The page has exactly one `h1` and no redundant `Series information` heading.
+- A missing year produces no empty label, placeholder, or duplicate metadata.
+- The reading and document order is identity, seasons and episodes, then optional TMDB information.
+- Existing element IDs used by `js/series.js` remain valid.
+- Loading, not-found, and catalogue-error states continue to be announced and displayed correctly.
+- No other page or shared navigation is changed.
+
+#### Task 12.2 — Clarify archive coverage and standardise season and episode labels
+
+**Files**
+- `js/series.js`
+
+**Scope**
+- Change the successful page summary so it explicitly describes archived coverage, for example `12 episodes with subtitles in the archive.`
+- Count unique season/episode pairs for the total episode count. Do not count subtitle files as separate episodes.
+- Do not repeat the number of seasons in the introductory summary; season groups already communicate their own contents.
+- Keep each season summary's episode count based on unique episode numbers within that season, not the number of subtitle records.
+- Display numbered season headings without zero-padding (for example, `Season 1`, not `Season 01`). Continue displaying season 0 as `Specials`.
+- Retain zero-padded episode identifiers such as `S01E01`; do not change URL parameters or catalogue numbering.
+- For each episode, use the first non-empty `episodeTitle` among its subtitle records. Treat whitespace-only values as absent and fall back to the episode identifier when no title exists.
+- Keep the episode link as the primary content of its list item and show the subtitle-variant count as adjacent secondary text.
+- Preserve the existing pluralisation behavior for singular and plural episode and variant counts.
+
+**Acceptance criteria**
+- The introductory summary clearly refers to episodes represented in the archive, not the complete broadcast run of the series.
+- Total episode counts are based on unique season/episode pairs.
+- Season counts are based on unique episodes in each season.
+- Subtitle variants do not inflate episode or season episode counts.
+- Numbered season labels use ordinary numbers; Season 00 is labelled `Specials`.
+- Episode identifiers remain zero-padded and links retain the correct series, season, and episode query parameters.
+- An episode title is shown when any variant provides a non-empty title; otherwise only its identifier is shown.
+- Each episode's displayed variant count matches the number of subtitle records grouped for that episode.
+- Numeric sorting and safe DOM construction using `textContent` remain intact.
+
+#### Task 12.3 — Set sensible default disclosure states for seasons
+
+**Files**
+- `js/series.js`
+
+**Scope**
+- When exactly one season group is rendered, set its native `<details>` element to open by default so its episodes are immediately visible.
+- When more than one season is available, leave all season groups closed initially to keep the page compact.
+- Do not use the `name` attribute to make the groups mutually exclusive. Visitors must be able to open multiple seasons at once.
+- Do not add custom click handlers, ARIA roles, keyboard handlers, or JavaScript accordion behavior to native disclosure elements.
+- Preserve independent native open/close interaction after initial rendering.
+
+**Acceptance criteria**
+- A series with one season shows that season's episode list immediately.
+- A series with multiple seasons initially shows the season summaries without expanding their episode lists.
+- Visitors can open multiple seasons and close them independently.
+- Native `<details>` / `<summary>` keyboard operation, focus indication, and disclosure semantics are preserved.
+- The behavior also applies correctly when the only available season is Season 00.
+
+#### Task 12.4 — Keep optional TMDB information secondary and visitor-friendly
+
+**Files**
+- `js/series.js`
+
+**Scope**
+- Preserve the optional TMDB integration and ensure it runs independently of season and episode rendering.
+- Keep the TMDB section hidden when there is no valid TMDB identifier, no local configuration, or no useful metadata to display.
+- When a configured TMDB request fails, use a short visitor-friendly status message that says the additional information is unavailable and that archive content remains accessible. Do not expose configuration paths, API-key troubleshooting, HTTP status details, or raw exception messages in the page.
+- Keep useful TMDB metadata and poster output in the existing section after the archive content.
+- Preserve the existing TMDB attribution whenever TMDB data or imagery is displayed.
+- Keep safe text insertion and lazy poster loading. Do not add new metadata fields, change the catalogue schema, or make a TMDB request a prerequisite for rendering the page.
+
+**Acceptance criteria**
+- Series identity and episode navigation work without TMDB configuration, a TMDB identifier, network access, or a successful TMDB response.
+- No empty TMDB section is shown when the integration is unconfigured or there is no useful metadata.
+- A TMDB request failure does not hide, clear, delay, or reorder the season and episode content.
+- Visitor-facing failure text is concise and non-technical.
+- TMDB attribution remains present whenever TMDB content or images are shown.
+- No API key, configuration path, or raw error details are exposed in visitor-facing content.
+
+#### Task 12.5 — Add minimal responsive styling for the series identity and season groups
+
+**Files**
+- `css/styles.css`
+
+**Scope**
+- Add page-scoped rules for `.series-heading` to group its title, metadata, and status with restrained spacing.
+- Reset only the necessary margins on the identity area's children; do not create a bordered panel, card, background, or decorative container.
+- Arrange the year metadata naturally beside or beneath the title as space allows, using ordinary document flow or a small flex/grid layout.
+- Add a modest vertical gap between adjacent season `details` elements.
+- Allow long series titles and episode names to wrap naturally. Apply `overflow-wrap: anywhere` only where needed to prevent unusually long unbroken text from overflowing.
+- Keep the existing main content width, system font stack, native control rendering, and light/dark color scheme.
+- Do not restyle the native `summary` marker or introduce breakpoint-specific layouts unless a verified viewport issue requires one.
+
+**Acceptance criteria**
+- The title, year, and archive summary read as one compact introductory group.
+- Season groups are visually distinguishable through spacing alone.
+- Long titles and episode names do not cause document-level horizontal overflow at narrow widths.
+- Desktop and mobile layouts remain in normal document flow without a forced multi-column episode layout.
+- No global styling regression is introduced on the movie, episode, search, or about pages.
+- No custom control appearance, `appearance: none`, shadows, decorative cards, animations, external fonts, or icon dependencies are added.
+
+#### Task 12.6 — Verify series page content, responsive behavior, and accessibility
+
+**Files**
+- Read-only verification of `series.html`
+- Read-only verification of `js/series.js`
+- Read-only verification of `css/styles.css`
+- Fix only verified defects directly within this phase; report any additional required file before changing it.
+
+**Scope**
+- Verify the existing QA series and all available committed series records without inventing or committing catalogue entries.
+- Where the current catalogue does not exercise a state (for example, multiple seasons, multiple variants, specials, or a missing episode title), use temporary local-only test data or browser-devtools manipulation if needed. Do not commit test fixtures or present them as real archive content.
+- Verify a series with one season, multiple seasons, and a specials-only season.
+- Verify multiple subtitle variants for one episode, missing and whitespace-only episode titles, and a missing series year.
+- Verify that episode counts are based on unique season/episode pairs and variant counts match their records.
+- Verify season and episode numeric ordering, labels, and generated `episode.html` query parameters.
+- Verify the default disclosure state for one season versus multiple seasons, including independent opening of multiple groups.
+- Verify TMDB behavior with no identifier/configuration, useful metadata, no useful metadata, and request failure.
+- Re-test loading, not-found, and catalogue-error states.
+- Check keyboard navigation, native disclosure operation, visible focus, heading hierarchy, landmarks, and live status announcements.
+- Check viewport widths of approximately 320–375 px, 768 px, 1024 px, and desktop; include long titles and long unbroken strings.
+- Check native light and dark color schemes, browser console errors, project-relative paths, and unintended document-level horizontal overflow.
+- Confirm that no frameworks, custom controls, external fonts, icon libraries, or runtime dependencies have been introduced.
+
+**Acceptance criteria**
+- All available and locally simulated cases behave as specified; temporary test data is not committed.
+- Episode links and counts remain correct for every tested case.
+- The one-season and multiple-season disclosure defaults work as documented.
+- TMDB remains optional and does not interfere with archive content.
+- The page is readable at narrow and wide viewport widths without unintended horizontal overflow.
+- Heading hierarchy, keyboard interaction, focus visibility, native disclosure semantics, and live status behavior are preserved.
+- Light/dark rendering remains usable and native-first constraints are met.
+- Only verified defects within Phase 12 are fixed, and the changed files plus verification results are reported.
+- Work stops for project-owner review before any later phase or unrelated change is started.
+
+
 ## 3. Definition of done
 
 A task is complete only when:
