@@ -25,12 +25,18 @@ function renderNotFound(message) {
 }
 
 function renderMetadata(year) {
+  metadataElement.replaceChildren();
+
+  if (!Number.isSafeInteger(year)) {
+    return;
+  }
+
   const label = document.createElement("dt");
   const value = document.createElement("dd");
 
   label.textContent = "Year";
-  value.textContent = year === undefined ? "Not available" : String(year);
-  metadataElement.replaceChildren(label, value);
+  value.textContent = String(year);
+  metadataElement.append(label, value);
 }
 
 function groupEpisodes(records) {
