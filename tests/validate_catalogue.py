@@ -194,7 +194,8 @@ def validate_record(
                         )
 
     extension = Path(parts[-1]).suffix[1:]
-    if record.get("format") not in SUPPORTED_FORMATS or extension != record.get("format"):
+    format_value = record.get("format")
+    if not isinstance(format_value, str) or format_value not in SUPPORTED_FORMATS or extension != format_value:
         errors.append(f'{prefix}: format must be srt, ass, or vtt and match the file extension')
 
     if catalogue_kind == "production":
