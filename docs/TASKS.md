@@ -416,6 +416,128 @@ This phase refines the existing home-page search experience using the organizati
 - Only verified issues within this task's scope are fixed.
 
 
+
+### Phase 10 — Native-first movie detail page refinement
+
+This phase refines `movie.html` using the information-organisation patterns identified in the supplied AUR package-details HTML: clear item identity, labelled metadata, distinct related-content groups, and actions associated with the relevant item. The reference is used for information architecture only. Do not copy AUR branding, styling, search utilities, package-specific metadata, dependency sections, or community comments. Preserve the native-first principles in `docs/SPEC.md` and the existing functionality of Subtitle Archive.
+
+#### Task 10.1 — Group the film title and year as one identity area
+**Files**
+- `movie.html`
+- `js/movie.js`
+- `css/styles.css`, only if a verified layout adjustment is necessary
+
+**Scope**
+- Present the film title and release year together as the page's primary identity.
+- Keep one page-level `<h1>` for the film title.
+- Integrate the existing year metadata into the introductory film header area rather than presenting a separate section whose only content is the year.
+- Retain semantic `<dl>` markup for labelled metadata; do not duplicate the year in multiple places.
+- Handle a missing year without displaying misleading or empty metadata.
+- Preserve the existing loading, not-found, and error states.
+
+**Acceptance criteria**
+- The film title is the page's single primary heading.
+- The year is clearly associated with the title and appears no more than once.
+- Missing year information is handled cleanly.
+- Metadata remains semantic and is rendered safely using DOM APIs and `textContent`.
+- The page remains understandable when TMDB is unavailable or unconfigured.
+
+#### Task 10.2 — Make subtitle files the primary content before TMDB enrichment
+**Files**
+- `movie.html`
+
+**Scope**
+- Place the Subtitle files section before the optional TMDB information section in the document order.
+- Keep TMDB information as a distinct supporting section.
+- Preserve the existing section headings, element IDs, live status regions, and JavaScript hooks unless a specific conflict is verified.
+- Do not remove TMDB functionality or make it a prerequisite for subtitle browsing.
+
+**Acceptance criteria**
+- Subtitle files appear before optional TMDB information in the document and reading order.
+- The subtitle archive remains the main content of the movie page.
+- Existing JavaScript selectors and TMDB attribution continue to work.
+- No unrelated page sections or navigation are introduced.
+
+#### Task 10.3 — Clarify and standardise subtitle actions
+**Files**
+- `js/movie.js`
+
+**Scope**
+- Present the actions for each subtitle variant in this order: Preview, Download, Open original file.
+- Rename the current `Open source` action to `Open original file` so it clearly refers to the archived subtitle asset, not its provenance.
+- Keep Preview as a native `<button type="button">`.
+- Keep Download and Open original file as ordinary anchors.
+- Preserve the current preview, download, and file-opening behaviour; do not redesign the controls or add icon dependencies.
+
+**Acceptance criteria**
+- Every subtitle variant exposes the same action labels and order.
+- Preview remains keyboard-operable and opens the existing native dialog.
+- Download continues to point to the original archive asset.
+- Open original file continues to open the corresponding subtitle file.
+- No custom control appearance, `appearance: none`, or JavaScript framework is introduced.
+
+#### Task 10.4 — Evaluate the subtitle list against a semantic table
+**Files**
+- Read-only inspection of `movie.html`
+- Read-only inspection of `js/movie.js`
+- Read-only inspection of `css/styles.css`
+- Read-only inspection of `data/subtitles.json` and the actual committed movie subtitle assets
+
+**Scope**
+- Evaluate whether the existing `<ul>` of subtitle variants remains the clearest presentation for the real catalogue.
+- Consider whether visitors need to compare several variants by language, format, and release.
+- Check whether optional or long values and the three actions can remain readable on narrow screens.
+- Use only real catalogue records and committed assets as evidence; do not invent movie records or add placeholder variants to justify a table.
+- Retain the list when there are few variants or when a table would add complexity without improving comparison.
+- If a table appears beneficial, record the proposed structure and its responsive implications for separate approval before implementation.
+
+**Acceptance criteria**
+- The decision to retain a list or propose a table is supported by actual archive content and user comparison needs.
+- No markup, CSS, JavaScript, or catalogue data is changed during this evaluation task.
+- A table is not introduced solely to imitate AUR's package metadata table.
+- Any proposed table uses a caption, `<thead>`, `<tbody>`, and properly scoped header cells.
+
+#### Task 10.5 — Display meaningful subtitle provenance when justified by archive data
+**Files**
+- `js/movie.js`
+- `movie.html` or `css/styles.css`, only if required by the approved presentation
+
+**Scope**
+- Review the existing optional `source` catalogue field and determine whether actual archive values provide useful attribution to visitors.
+- If useful provenance values exist, display them alongside the relevant subtitle variant without confusing provenance with the file's release label.
+- Omit absent, empty, synthetic QA, or otherwise non-informative values.
+- Do not introduce a separate large section for provenance.
+- Keep all catalogue-provided text rendered safely with `textContent`.
+
+**Acceptance criteria**
+- Provenance is displayed only when it provides meaningful information about the subtitle.
+- Each value is associated with the correct subtitle variant.
+- Missing or non-informative source values do not produce empty labels or placeholders.
+- Existing language, format, release, preview, and download information remains clear.
+- No catalogue schema change or fabricated attribution is introduced.
+
+#### Task 10.6 — Verify the movie page refinement
+**Files**
+- Fix only files directly implicated by a verified issue; list every changed file in the task summary.
+
+**Scope**
+- Verify the film identity with and without a release year.
+- Verify that subtitle files precede optional TMDB information.
+- Verify all subtitle actions for each available variant.
+- Verify the chosen list or table presentation at narrow and wide viewport widths.
+- Verify optional or absent provenance values.
+- Re-test loading, not-found, and catalogue-error states.
+- Check heading order, semantic landmarks, keyboard navigation, visible focus, live status announcements, and native light/dark rendering.
+- Confirm that no custom control skins, `appearance: none`, external fonts, icon libraries, frameworks, or unnecessary dependencies have been introduced.
+
+**Acceptance criteria**
+- The movie page remains usable with and without TMDB metadata.
+- The title, year, subtitle variants, and supporting information have a clear reading order.
+- All existing preview and file access behaviour works.
+- No unintended document-level horizontal scrolling is introduced.
+- Native browser rendering and keyboard accessibility are preserved.
+- Only verified issues within this phase's scope are fixed.
+
 ## 3. Definition of done
 
 A task is complete only when:
