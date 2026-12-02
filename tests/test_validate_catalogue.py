@@ -102,6 +102,12 @@ class CatalogueValidatorTests(unittest.TestCase):
         self.assertTrue(any('required field "title"' in error for error in errors))
         self.assertTrue(any('required field "language"' in error for error in errors))
 
+    def test_rejects_non_string_format_without_crashing(self):
+        record = self.valid_record.copy()
+        record["format"] = ["srt"]
+        errors = self.validate([record])
+        self.assertTrue(any("format must be srt, ass, or vtt" in error for error in errors))
+
     def test_rejects_invalid_optional_field_types(self):
         record = self.valid_record.copy()
         record["year"] = True
