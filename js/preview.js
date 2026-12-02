@@ -121,6 +121,13 @@ export function decodeSubtitle(buffer, {
   const bytes = toBytes(buffer);
   const byteOrderMark = detectByteOrderMark(bytes);
 
+  if (encodingOverride) {
+    return {
+      ...decodeBytes(bytes, byteOrderMark?.offset || 0, encodingOverride),
+      source: "manual selection"
+    };
+  }
+
   if (byteOrderMark) {
     return {
       ...decodeBytes(bytes, byteOrderMark.offset, byteOrderMark.label),
@@ -128,17 +135,38 @@ export function decodeSubtitle(buffer, {
     };
   }
 
-  const encoding = encodingOverride || encodingHint || "utf-8";
-  const decoded = decodeBytes(bytes, 0, encoding);
+  if (encodingHint) {
+    try {
+      return {
+        ...decodeBytes(bytes, 0, encodingHint),
+        source: "catalogue hint"
+      };
+    } catch (error) {
+      if (
+        error.code !== "DECODE_FAILED"
+        && error.code !== "UNSUPPORTED_ENCODING"
+      ) {
+        throw error;
+      }
+    }
+  }
 
-  return {
-    ...decoded,
-    source: encodingOverride
-      ? "manual selection"
-      : encodingHint
-        ? "catalogue hint"
-        : "default UTF-8"
-  };
+  try {
+    return {
+      ...decodeBytes(bytes, 0, "utf-8"),
+      source: "default UTF-8"
+    };
+  } catch (error) {
+    if (error.code !== "DECODE_FAILED") {
+      throw error;
+    }
+
+    throw new SubtitlePreviewError(
+      "The subtitle text could not be decoded automatically. Choose an encoding to try again.",
+      "DECODE_FAILED",
+      error
+    );
+  }
 }
 
 function validateSubtitleRecord(record) {
@@ -204,10 +232,7 @@ function validateSubtitleRecord(record) {
   return file;
 }
 
-export async function fetchSubtitle(record, {
-  signal,
-  encodingOverride = null
-} = {}) {
+export async function fetchSubtitleBytes(record, { signal } = {}) {
   const file = validateSubtitleRecord(record);
   const fileUrl = new URL(file, document.baseURI);
 
@@ -254,12 +279,24 @@ export async function fetchSubtitle(record, {
   }
 
   return {
-    ...decodeSubtitle(buffer, {
-      encodingHint: record.encoding || null,
+    bytes: new Uint8Array(buffer),
+    file,
+    format: record.format,
+    encodingHint: record.encoding || null
+  };
+}
+
+export async function fetchSubtitle(record, options = {}) {
+  const { encodingOverride = null, ...fetchOptions } = options;
+  const source = await fetchSubtitleBytes(record, fetchOptions);
+
+  return {
+    ...decodeSubtitle(source.bytes, {
+      encodingHint: source.encodingHint,
       encodingOverride
     }),
-    file,
-    format: record.format
+    file: source.file,
+    format: source.format
   };
 }
 
@@ -299,6 +336,7 @@ export function createPreviewController(dialog) {
   }
 
   let activeRecord = null;
+  let activeSource = null;
   let requestNumber = 0;
 
   async function loadPreview(encodingOverride = null) {
@@ -308,15 +346,22 @@ export function createPreviewController(dialog) {
     sourceDetails.hidden = true;
 
     try {
-      const result = await fetchSubtitle(activeRecord, { encodingOverride });
+      if (!activeSource) {
+        activeSource = await fetchSubtitleBytes(activeRecord);
+      }
 
       if (request !== requestNumber) {
         return;
       }
 
+      const result = decodeSubtitle(activeSource.bytes, {
+        encodingHint: activeSource.encodingHint,
+        encodingOverride
+      });
+
       textElement.textContent = result.text;
       status.textContent = `Preview decoded as ${result.encoding} (${result.source}).`;
-      sourcePath.textContent = result.file;
+      sourcePath.textContent = activeSource.file;
       sourceDetails.hidden = false;
     } catch (error) {
       if (request !== requestNumber) {
@@ -342,6 +387,7 @@ export function createPreviewController(dialog) {
 
   function open(record) {
     activeRecord = record;
+    activeSource = null;
     requestNumber += 1;
 
     const language = record.languageName
@@ -385,6 +431,7 @@ export function createPreviewController(dialog) {
   dialog.addEventListener("close", () => {
     requestNumber += 1;
     activeRecord = null;
+    activeSource = null;
   });
 
   return { open };
