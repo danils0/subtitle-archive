@@ -124,11 +124,14 @@ function renderSeasons(seriesSlug, records) {
 }
 
 async function renderTmdbMetadata(record) {
+  tmdbMetadata.replaceChildren();
+  tmdbStatus.textContent = "";
+  tmdbSection.hidden = true;
+
   try {
     const details = await loadTmdbDetails(record);
 
     if (!details) {
-      tmdbSection.hidden = true;
       return;
     }
 
@@ -161,19 +164,16 @@ async function renderTmdbMetadata(record) {
     }
 
     if (fragment.childNodes.length === 0) {
-      tmdbMetadata.replaceChildren();
-      tmdbStatus.textContent = "TMDB has no additional details for this series.";
-    } else {
-      tmdbMetadata.replaceChildren(fragment);
-      tmdbStatus.textContent = "Additional information supplied by TMDB.";
+      return;
     }
 
+    tmdbMetadata.replaceChildren(fragment);
+    tmdbStatus.textContent = "Additional information supplied by TMDB.";
     tmdbSection.hidden = false;
-  } catch (error) {
+  } catch {
     tmdbMetadata.replaceChildren();
-    tmdbStatus.textContent = error instanceof Error
-      ? `Optional TMDB metadata unavailable: ${error.message} Catalogue information remains available.`
-      : "Optional TMDB metadata is unavailable. Catalogue information remains available.";
+    tmdbStatus.textContent =
+      "Additional series information is currently unavailable. Archive content remains accessible.";
     tmdbSection.hidden = false;
   }
 }
