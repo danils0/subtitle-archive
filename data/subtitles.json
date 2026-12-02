@@ -35,21 +35,6 @@
       "season": 1,
       "episode": 1,
       "episodeTitle": "First Steps"
-    },
-    {
-      "id": "movie-subtitle-archive-qa-sample-uk-invalid-utf8-srt",
-      "type": "movie",
-      "title": "Subtitle Archive QA Sample",
-      "language": "uk",
-      "languageName": "Ukrainian",
-      "format": "srt",
-      "file": "subs/movies/subtitle-archive-qa-sample/subtitle-archive-qa-sample.uk.invalid-utf8.srt",
-      "source": "Synthetic QA fixture for decoding recovery",
-      "encoding": "utf-8",
-      "addedAt": "2026-12-02",
-      "movie": {
-        "slug": "subtitle-archive-qa-sample"
-      }
     }
   ]
 }
