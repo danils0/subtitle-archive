@@ -1,9 +1,11 @@
 # Subtitle Archive — Product & Technical Specification
 
-**Status:** Architecture confirmed — ready for implementation planning  
+**Status:** Static application and repository validation implemented; browser verification remains tracked separately  
 **Project:** `danils0/subtitle-archive`  
 **Deployment target:** GitHub Pages  
 **Runtime:** Static files only; browser-native HTML, CSS, and JavaScript
+
+This document records the product contract, technical constraints, and current repository implementation. A described behavior is not considered browser-verified merely because its markup, source code, or automated structural checks exist. See [Section 11](#11-implementation-and-verification-status) for the distinction between implementation and verification.
 
 ## 1. Product goals and constraints
 
@@ -31,50 +33,60 @@ The deployed site is read-only. Adding or changing archive content is a Git oper
 GitHub Pages serves HTML, CSS, JavaScript modules, JSON, and subtitle files as ordinary static assets. The browser:
 1. Loads the relevant HTML page.
 2. Fetches `data/subtitles.json` using the Fetch API.
-3. Filters and renders catalogue records locally.
+3. Validates, filters, and renders catalogue records locally.
 4. Fetches an individual subtitle only when a visitor opens its preview or downloads it.
 5. Optionally requests public metadata from TMDB when a client-side API key is configured.
 
 There is no write path from the deployed site to the repository. Catalogue updates are committed to Git together with their subtitle files.
 
-Use relative URLs for repository assets so the site works when deployed under a GitHub Pages project path (for example, `/<repository>/`). A single small configuration module may define the site base path if needed; avoid assuming the domain root is the project root.
+Use repository-relative URLs so the site works under a GitHub Pages project path (for example, `/<repository>/`). Do not assume that the domain root is the project root.
 
-### 2.2 Proposed directory structure
+### 2.2 Implemented repository structure
+
+The following is the current repository layout. The optional local `js/config.js` file is gitignored and is not committed.
 
 ```text
 /
-├── index.html                 # Search and browse landing page
-├── movie.html                 # Film detail and its subtitle list
-├── series.html                # TV series detail and season/episode navigation
-├── episode.html               # Episode detail and its subtitle list
-├── about.html                 # Archive information and contribution guidance
+├── index.html
+├── movie.html
+├── series.html
+├── episode.html
+├── about.html
 ├── css/
-│   └── styles.css             # Minimal layout and spacing only
+│   └── styles.css
 ├── js/
-│   ├── config.example.js      # Documented optional configuration template
-│   ├── config.js              # Local TMDB key; gitignored; optional
-│   ├── data.js                # Catalogue loading and validation
-│   ├── search.js              # Client-side search and filters
-│   ├── preview.js             # Subtitle loading, decoding, and preview
-│   └── tmdb.js                # Optional TMDB metadata client
+│   ├── config.example.js
+│   ├── data.js
+│   ├── search.js
+│   ├── movie.js
+│   ├── series.js
+│   ├── episode.js
+│   ├── preview.js
+│   └── tmdb.js
 ├── data/
-│   └── subtitles.json         # Canonical public catalogue
+│   └── subtitles.json
 ├── subs/
 │   ├── movies/
-│   │   └── <movie-slug>/
-│   │       └── <subtitle-file>
 │   └── tv/
-│       └── <series-slug>/
-│           └── season-<NN>/
-│               └── <subtitle-file>
+├── tests/
+│   ├── validate_catalogue.py
+│   ├── test_validate_catalogue.py
+│   └── fixtures/
+│       ├── README.md
+│       ├── subtitles.json
+│       └── subs/
 ├── docs/
-│   └── SPEC.md
+│   ├── SPEC.md
+│   └── TASKS.md
+├── .github/
+│   └── workflows/
+│       └── jekyll-gh-pages.yml
 ├── .gitignore
-├── README.md
-└── AGENTS.md
+├── AGENTS.md
+└── README.md
 ```
 
-This is a proposed layout, not a commitment to create application files in this planning step. `docs/TASKS.md` and application code are intentionally deferred until the decisions below are confirmed.
+The production catalogue is currently an empty schema-version-1 catalogue. Synthetic records and subtitle files used for QA are stored separately under `tests/fixtures/`; they are not production archive content.
 
 ### 2.3 Subtitle path and naming conventions
 
@@ -147,7 +159,7 @@ This is a proposed layout, not a commitment to create application files in this 
 }
 ```
 
-The example illustrates the proposed shape; values are illustrative, not actual archive entries.
+The example illustrates the schema only; its sample records and values are not current production catalogue entries.
 
 ### 3.2 Field definitions and validation
 
@@ -175,7 +187,7 @@ The example illustrates the proposed shape; values are illustrative, not actual 
 | `episode` | integer | For episodes | Episode number within the season |
 | `episodeTitle` | string | No | Episode display title |
 
-Unknown optional fields should be ignored by clients. Invalid records should be reported in the developer console and excluded from rendering without preventing the rest of the catalogue from loading.
+Unknown optional fields should be ignored by clients. Invalid records should be reported and excluded from rendering without preventing the rest of the catalogue from loading.
 
 ### 3.3 Integrity rules
 
@@ -186,93 +198,92 @@ Unknown optional fields should be ignored by clients. Invalid records should be 
 - `type: "movie"` requires `movie.slug` and must not contain episode numbering.
 - `type: "episode"` requires `series.slug`, `season`, and `episode`.
 - A subtitle variant is represented by a separate record, not by an array of files in one record.
-- Catalogue records are sorted consistently (the final sort policy can be chosen during implementation).
+- Keep the JSON human-readable and consistently formatted. Page-specific display ordering is handled by the client-side page modules.
 
 ## 4. Pages and user flows
+
+The repository contains five static HTML pages. Each page loads its own ES module; shared catalogue, preview, and optional metadata behavior is implemented in shared modules.
 
 ### 4.1 `index.html` — Home, search, and browse
 
 Primary entry point.
 
 **Visitor flow**
-1. See a search field and a catalogue summary.
-2. Enter a title, subtitle language, release label, or other searchable text.
-3. Refine results with filters.
-4. Select a result to open the corresponding film or series/episode detail page.
-5. Preview or download a subtitle from the detail page.
+1. Enter a title, subtitle language, release label, or other searchable text.
+2. Optionally refine results with media type, language, and format filters.
+3. Review the matching subtitle records and their metadata.
+4. Open the corresponding film or series/episode detail page.
 
-**Native HTML elements**
-- `<header>`, `<nav>`, `<main>`, `<section>`, and `<footer>` for semantic page structure.
-- `<form>` and `<input type="search">` for title/text search.
-- `<label>` with native `<select>` controls for media type, language, and format filters.
-- `<datalist>` for optional title suggestions, populated from the loaded catalogue.
-- `<button type="reset">` to clear filters.
-- `<output>` for the result count and `<progress>` only for an actual loading operation.
-- `<ul>` or `<table>` for results, depending on the final responsive content layout.
+**Implemented page structure**
+- Semantic `header`, `nav`, `main`, `search`, `form`, and `fieldset` elements.
+- Native `input type="search"`, `select`, `datalist`, and submit/reset buttons.
+- A results table with a live result-count output and a status region.
+- Client-side search and filtering; no search service or backend is used.
 
 ### 4.2 `movie.html` — Film detail
 
-The page reads a stable movie slug from the query string (for example `?id=arrival-2016`) and selects all matching `type: "movie"` records.
+The page reads a stable movie slug from the query string (for example `?id=arrival-2016`) and selects matching `type: "movie"` records.
 
-Show the film title/year, optional TMDB metadata, and a list of subtitle variants. Each variant exposes language, format, release, preview, and download actions. A missing or invalid identifier produces a clear not-found message and a link back to the home page.
+It displays the film title/year and subtitle variants, with preview and original-file actions. Optional TMDB information is secondary. A missing or invalid identifier produces a not-found/status message.
 
-Use semantic headings, `<dl>` for metadata, and `<table>` with `<caption>` and `<thead>`/`<tbody>` for subtitle variants when tabular comparison is useful.
+The page uses semantic headings, a definition list for metadata, and a list of subtitle variants.
 
 ### 4.3 `series.html` — TV series detail
 
-The page reads a stable series slug (for example `?id=dark`) and selects all matching episode records. Group records by season, then by episode. Provide links to the corresponding `episode.html` page.
+The page reads a stable series slug (for example `?id=dark`) and selects matching episode records. Records are grouped by season and episode, with links to the corresponding `episode.html` page.
 
-Use `<details>` and `<summary>` for collapsible season groups, with headings and lists/tables for episodes. Do not require JavaScript just to expose the basic semantic structure after data has loaded.
+Native `<details>` and `<summary>` elements provide season disclosure. The initial open/closed state depends on the number of seasons; visitors retain native, independent disclosure interaction.
 
 ### 4.4 `episode.html` — Episode detail
 
-The page reads series slug, season, and episode identifiers from the query string (for example `?series=dark&season=2&episode=3`). It displays episode context and subtitle variants for that episode. Provide a link back to its series page and a home-page link.
+The page reads series slug, season, and episode identifiers from the query string (for example `?series=dark&season=2&episode=3`). It displays episode context and subtitle variants, provides a link back to the series page, and exposes preview and original-file actions.
 
 ### 4.5 `about.html` — About and contribution guidance
 
-Explain supported formats, archive conventions, attribution expectations, and the GitHub-native contribution process. Include a link to the repository and contribution instructions. No account or upload form is implied.
+Explains supported formats, archive conventions, provenance expectations, and the GitHub pull-request contribution process. It links to the repository and specification. It does not provide an upload form or write access to the repository.
 
 ### 4.6 Shared preview interaction
 
-- Use native `<dialog>` for an optional modal preview, opened by a clearly labelled button and closed by its close button or Escape.
-- Include a non-modal fallback link to open/download the original subtitle file if dialog support is unavailable.
-- Use `<pre>` for readable subtitle text; use `<code>` inside it where appropriate. Render subtitle content as plain text, never as HTML.
-- Show the subtitle language and format as secondary metadata, separate from the primary preview heading and text.
-- Keep source paths and decoder diagnostics internal; do not display them in the visitor-facing preview.
-- Keep the manual encoding selector hidden during normal operation. Show a short, understandable explanation and the selector only when automatic text decoding fails and manual recovery is applicable.
-- Keep download as a direct link to the original static file with the `download` attribute where browser behavior permits.
+- Detail pages use the native `<dialog>` element for subtitle text preview.
+- The dialog provides a heading, subtitle metadata, status feedback, conditional decoding recovery controls, preview text, and a native close action.
+- Use `<pre>` to display decoded subtitle text as plain text, never as HTML.
+- Keep source paths and low-level decoder diagnostics internal; do not expose them in the visitor-facing preview.
+- Keep the manual encoding selector hidden during normal operation. Show a short explanation and selector only when automatic decoding fails and manual recovery is applicable.
+- Downloads link directly to the original static subtitle asset. Previewing must not rewrite the source file.
 
 ## 5. Native UI and visual principles
 
-The interface must rely on browser and operating-system native rendering:
+The interface relies on browser- and operating-system-native rendering:
 - Semantic HTML5 elements and standard controls are preferred over custom widgets.
 - Use a system font stack and a small amount of CSS for layout, spacing, readable line lengths, and responsive flow.
 - Declare `color-scheme: light dark` so native controls can follow the browser/OS preference.
 - Do not use `appearance: none` or replace native controls with custom-drawn controls.
 - Avoid CSS frameworks, icon libraries, animation libraries, and unnecessary decorative effects.
-- Ensure all controls have visible labels, keyboard access, and sensible focus behavior.
-- Keep content usable when optional JavaScript metadata requests fail.
+- Ensure controls have visible labels, keyboard access, and sensible focus behavior.
+- Keep core archive content usable when optional JavaScript metadata requests fail.
 
 ## 6. Client-side mechanics
 
 ### 6.1 Catalogue loading and validation
 
-A small ES module fetches `data/subtitles.json` with a relative URL. Check `response.ok`, parse JSON, verify `schemaVersion`, and validate the top-level structure and required fields before rendering. Cache the parsed catalogue in memory for the current page session; do not introduce persistent storage unless separately approved.
+The shared data module fetches `data/subtitles.json` with a project-relative URL. It checks the response, parses JSON, verifies the schema version, and validates catalogue structure and record fields before the pages render records.
 
-If loading fails, show an actionable error with a retry option. Do not silently present an empty catalogue as if loading succeeded.
+The repository-level Python validator is a separate development/CI safeguard. It validates both the production catalogue and the committed QA fixture catalogue against their permitted asset roots. It does not replace browser-side validation.
+
+If catalogue loading fails, pages should show an actionable error rather than silently presenting an empty catalogue as a successful load.
 
 ### 6.2 Search and filtering
 
 All catalogue search and filtering run locally in the visitor's browser:
-- Normalize user input and searchable fields with Unicode normalization (`NFKC` or a documented conservative normalization policy), trim whitespace, and compare case-insensitively.
+- Normalize user input and searchable fields consistently, trim whitespace, and compare case-insensitively.
 - Search title, year, language tag/name, release, format, and episode title/number where present.
 - Apply active filters as an AND combination (for example, type AND language AND format).
 - Treat an empty search term or unselected filter as no restriction.
-- Update results and `<output>` count on input/change without reloading the page.
-- Keep a deterministic sort order and show a useful no-results state.
+- Update results and the result count on input/change without reloading the page.
+- Keep result ordering deterministic and show a useful no-results state.
 - Build result DOM using safe DOM APIs and `textContent`; never inject catalogue or subtitle content through `innerHTML`.
 
-For larger catalogues, debounce text input modestly; do not add a search service or index backend. A simple linear scan is the baseline and should be measured before introducing more complexity.
+Search remains a client-side catalogue scan. Do not add a search service or index backend.
 
 ### 6.3 Subtitle preview, decoding, and normalization
 
@@ -291,7 +302,7 @@ Browser APIs do not provide a universal, dependable automatic legacy-encoding de
 ### 6.4 Format handling
 
 - **SRT:** Preview the decoded file as plain text. Preserve timestamps and cue numbering.
-- **ASS/SSA:** Preview as plain text, including script metadata and dialogue lines. Do not attempt to render advanced styling in the first version.
+- **ASS/SSA:** Preview as plain text, including script metadata and dialogue lines. Do not attempt to render advanced styling.
 - **WebVTT:** Preview as plain text, preserving cue timestamps and optional cue metadata.
 - Unsupported or malformed content should produce a readable error while leaving the original download available.
 
@@ -312,25 +323,17 @@ TMDB enrichment is optional and must never block archive use.
 
 ## 7. GitHub-native submission workflow
 
-The static website cannot accept uploads directly into the repository. The canonical submission process must result in a Git commit containing both the subtitle asset and its catalogue record.
+The static website cannot accept uploads directly into the repository. Pull Requests are the primary contribution method. A contribution must include both the subtitle asset and its matching catalogue record in the same change.
 
-### Option A — Direct Git commit or pull request (recommended baseline)
+1. Fork or branch the repository.
+2. Add the subtitle file under the correct `subs/` directory, following the path and filename conventions.
+3. Add exactly one matching record to `data/subtitles.json`.
+4. Check provenance, permissions, metadata, unique identifiers, file paths, and format consistency.
+5. Run the catalogue validator and its unit tests (see Section 10).
+6. Commit both the subtitle asset and catalogue change, then open a pull request against `main`.
+7. Address review feedback before merging.
 
-A contributor forks or checks out the repository, adds the subtitle file in the correct `subs/` directory, adds its record to `data/subtitles.json`, and opens a pull request. The maintainer reviews file validity, path, metadata, licensing/provenance, and catalogue consistency before merging.
-
-Advantages: native Git history, reviewable binary/text changes, no service credentials in the website, no backend, and a clear audit trail. Direct commits to the main branch can be reserved for trusted maintainers.
-
-### Option B — Static contribution helper that opens a pre-filled GitHub Issue
-
-A form on `about.html` can collect metadata and construct a pre-filled GitHub new-issue URL using GitHub's issue template/query parameters. It can include the proposed title, language, format, release, and instructions for attaching or linking a file. The form does not upload the file or edit the repository. A maintainer or contributor still creates a branch/PR and commits the file and JSON entry.
-
-Advantages: low-friction metadata collection with no credentials. Limitation: an Issue is a request, not an upload or automatic catalogue update; URL length and GitHub's attachment workflow constrain what can be prefilled.
-
-### Option C — GitHub web UI contribution
-
-A contributor uses GitHub's web interface to upload a subtitle file and edit the JSON catalogue, preferably on a branch and through a pull request. This is the simplest path for non-technical contributors who already have GitHub access, but editing the JSON manually is error-prone without a template and review checklist.
-
-No option should embed a GitHub token in client-side JavaScript. No option turns GitHub Pages into a writable file store.
+The About page provides these contribution instructions. There is no browser upload helper, GitHub Issue submission form, or client-side GitHub write integration. No option should embed a GitHub token in client-side JavaScript.
 
 ## 8. Accessibility, reliability, and security
 
@@ -345,15 +348,72 @@ No option should embed a GitHub token in client-side JavaScript. No option turns
 
 ## 9. Deployment and maintenance
 
-- Publish the repository using GitHub Pages from the agreed branch and directory (typically the root of the default branch).
-- All links and fetches must work from a project-site base path, not only from a custom domain root.
-- A catalogue update and its referenced subtitle file should land in the same reviewed commit/PR.
-- Review JSON validity, unique IDs, file existence, allowed extensions, and schema consistency before merging.
-- Keep the catalogue human-readable and deterministically formatted to make Git diffs reviewable.
-- No build step is required.
+The GitHub Actions workflow is `.github/workflows/jekyll-gh-pages.yml`.
+
+- Validation runs for pull requests targeting `main`, pushes to `main`, and manual workflow dispatch.
+- The validation job runs `python tests/validate_catalogue.py` and `python -m unittest discover -s tests -p "test_*.py"`.
+- The packaging job depends on successful validation.
+- Pull-request runs validate but skip packaging and deployment.
+- The Pages artifact excludes `tests/`, so fixture catalogues and assets are not published.
+- A push to `main` is deployed only after validation and packaging succeed.
+- Deployment uses the existing GitHub Pages Actions flow; no application build step or runtime dependency is required.
+
+The validator checks:
+- JSON parsing, top-level structure, and supported schema version.
+- Required fields, value types, dates, and record-specific movie/episode fields.
+- Unique record identifiers and subtitle paths.
+- Supported formats and matching filename extensions.
+- Safe repository-relative paths and containment within the permitted asset root.
+- Existence of production assets under `subs/` and fixture assets under `tests/fixtures/`.
+- Separation of production records/assets from QA fixture records/assets.
+- Documented movie and episode directory/filename conventions without silently adding new catalogue requirements.
+
+The validator uses only Python's standard library and is a development-time tool. Python is not a website runtime dependency. It must not modify catalogue data or subtitle assets.
+
+Run the checks from the repository root with Python 3.10 or later:
+
+```sh
+python3 tests/validate_catalogue.py
+python3 -m unittest discover -s tests -p "test_*.py"
+```
+
+### 9.1 QA fixtures
+
+Synthetic QA data is stored only under `tests/fixtures/`:
+- `tests/fixtures/subtitles.json` is an isolated schema-version-1 catalogue.
+- `tests/fixtures/subs/` contains its corresponding subtitle assets.
+- `tests/fixtures/README.md` documents the fixture scenarios, expected series coverage, local activation, and restoration procedure.
+
+The fixture catalogue and assets are for development and manual page checks only. They must not be copied into production paths in a committed change and must never be included in the deployed Pages artifact. The validator checks the production/fixture boundary.
 
 ## 10. Confirmed architectural decisions
 
-1. **Catalogue granularity:** One JSON record per subtitle file. Language, format, and release variants are separate records.
-2. **Submission workflow:** Pull Requests are the primary contribution path. A PR must include the subtitle asset and its matching catalogue record in the same change.
-3. **TV episode identity and paths:** Use `subs/tv/<series-slug>/season-<NN>/` directories and the lowercase `s<NN>e<NN>` filename token. Season 00 is reserved for specials. Each initial catalogue record represents one episode subtitle file.
+1. **Static hosting:** GitHub Pages serves static assets only. There is no application backend, database, authentication, or browser-to-repository write path.
+2. **Runtime stack:** Vanilla HTML, CSS, and JavaScript ES modules. No bundler, package manager, npm runtime dependency, or external UI framework.
+3. **Native interface:** Prefer semantic HTML and native browser/OS controls. CSS is limited to layout, spacing, readability, and responsive flow; do not replace native controls with custom widgets.
+4. **Catalogue granularity:** One JSON record per subtitle file. Language, format, and release variants are separate records.
+5. **Submission workflow:** Pull Requests are the primary contribution path. A PR must include the subtitle asset and its matching catalogue record in the same change.
+6. **TV episode identity and paths:** Use `subs/tv/<series-slug>/season-<NN>/` directories and the lowercase `s<NN>e<NN>` filename token. Season 00 is reserved for specials. Each initial catalogue record represents one episode subtitle file.
+7. **QA isolation:** Synthetic catalogues and subtitle assets live under `tests/fixtures/` and are excluded from deployment.
+8. **Repository validation:** Python standard-library validation and unit tests must pass before the Pages artifact can be packaged and deployed.
+9. **Optional metadata:** TMDB enrichment remains client-side and optional. Core archive behavior must not depend on it.
+
+## 11. Implementation and verification status
+
+This section distinguishes repository implementation from checks that still require a human-operated browser or assistive technology.
+
+| Area | Repository status | Verification boundary |
+|---|---|---|
+| Five static pages and their page modules | Implemented | Runtime behavior still requires browser checks |
+| Shared catalogue loading and client-side validation | Implemented | Network/error states should be exercised in a browser |
+| Search form, filters, results table, and result status | Implemented | Search combinations and responsive behavior require browser checks |
+| Movie, series, and episode navigation | Implemented | Representative production and fixture routes require browser checks |
+| Native subtitle preview dialog and decoding recovery UI | Implemented | Encoding matrix, focus behavior, and Escape handling require browser checks |
+| Optional TMDB integration | Implemented | Configured, unconfigured, and failed-request cases require browser checks |
+| Python catalogue/asset validator | Implemented | Run the validator against the current checkout |
+| Python validator unit tests | Implemented | Run the unittest command and confirm the test result |
+| GitHub Actions validation and deployment gate | Implemented in workflow | Confirm actual workflow runs in GitHub Actions |
+| Fixture exclusion from Pages artifact | Configured in workflow | Confirm the packaged artifact/deployment contents |
+| Responsive layout, native light/dark appearance, and accessibility | CSS/semantic implementation exists | Must be checked at representative viewport sizes and with keyboard/screen reader use |
+
+Automated validation does not prove browser rendering, responsive behavior, accessibility announcements, encoding compatibility, or successful live deployment. Record those as verified only after the relevant manual checks have actually been performed. Any behavior not tested remains unverified.
