@@ -222,6 +222,8 @@ def validate_catalogue_data(
     root: Path,
     catalogue_kind: str,
     catalogue_name: str,
+    fixture_record_ids: set[str] | None = None,
+    fixture_file_paths: set[str] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     if catalogue_kind not in ("production", "fixture"):
@@ -245,7 +247,22 @@ def validate_catalogue_data(
 
     seen_ids: set[str] = set()
     seen_files: set[str] = set()
+    fixture_record_ids = fixture_record_ids or set()
+    fixture_file_paths = fixture_file_paths or set()
+
     for index, record in enumerate(subtitles):
+        if catalogue_kind == "production" and is_plain_object(record):
+            record_id = record.get("id")
+            file_path = record.get("file")
+            if isinstance(record_id, str) and record_id in fixture_record_ids:
+                errors.append(
+                    f'{catalogue_name}: record[{index}] ({record_id}): production catalogue must not contain a QA fixture record'
+                )
+            if isinstance(file_path, str) and file_path in fixture_file_paths:
+                errors.append(
+                    f'{catalogue_name}: record[{index}] ({record_id or "unknown"}): production catalogue must not reference a QA fixture asset path "{file_path}"'
+                )
+
         errors.extend(
             f"{catalogue_name}: {message}"
             for message in validate_record(
@@ -263,6 +280,8 @@ def validate_catalogue_file(
     catalogue_path: Path,
     root: Path,
     catalogue_kind: str,
+    fixture_record_ids: set[str] | None = None,
+    fixture_file_paths: set[str] | None = None,
 ) -> list[str]:
     try:
         with catalogue_path.open("r", encoding="utf-8") as catalogue_file:
@@ -271,7 +290,12 @@ def validate_catalogue_file(
         return [f"{catalogue_path.relative_to(root)}: could not read valid JSON ({error})"]
 
     return validate_catalogue_data(
-        data, root, catalogue_kind, catalogue_path.relative_to(root).as_posix()
+        data,
+        root,
+        catalogue_kind,
+        catalogue_path.relative_to(root).as_posix(),
+        fixture_record_ids,
+        fixture_file_paths,
     )
 
 
@@ -286,16 +310,43 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
 
-    catalogues = (
-        (root / "data" / "subtitles.json", "production"),
-        (root / "tests" / "fixtures" / "subtitles.json", "fixture"),
-    )
+    production_path = root / "data" / "subtitles.json"
+    fixture_path = root / "tests" / "fixtures" / "subtitles.json"
     errors: list[str] = []
-    for catalogue_path, kind in catalogues:
-        if not catalogue_path.is_file():
-            errors.append(f"{catalogue_path.relative_to(root)}: catalogue file is missing")
-            continue
-        errors.extend(validate_catalogue_file(catalogue_path, root, kind))
+    fixture_record_ids: set[str] = set()
+    fixture_file_paths: set[str] = set()
+
+    if not fixture_path.is_file():
+        errors.append("tests/fixtures/subtitles.json: catalogue file is missing")
+    else:
+        errors.extend(validate_catalogue_file(fixture_path, root, "fixture"))
+        try:
+            with fixture_path.open("r", encoding="utf-8") as fixture_file:
+                fixture_data = json.load(
+                    fixture_file, parse_constant=reject_nonstandard_constant
+                )
+            if is_plain_object(fixture_data) and isinstance(fixture_data.get("subtitles"), list):
+                for record in fixture_data["subtitles"]:
+                    if is_plain_object(record):
+                        if isinstance(record.get("id"), str):
+                            fixture_record_ids.add(record["id"])
+                        if isinstance(record.get("file"), str):
+                            fixture_file_paths.add(record["file"])
+        except (OSError, UnicodeError, json.JSONDecodeError, ValueError):
+            pass
+
+    if not production_path.is_file():
+        errors.append("data/subtitles.json: catalogue file is missing")
+    else:
+        errors.extend(
+            validate_catalogue_file(
+                production_path,
+                root,
+                "production",
+                fixture_record_ids,
+                fixture_file_paths,
+            )
+        )
 
     if errors:
         print("\n".join(f"ERROR: {message}" for message in errors), file=sys.stderr)
