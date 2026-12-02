@@ -234,10 +234,12 @@ Explain supported formats, archive conventions, attribution expectations, and th
 
 ### 4.6 Shared preview interaction
 
-- Use native `<dialog>` for an optional modal preview, opened by a clearly labelled button and closed by its close button, Escape, or the native dialog interaction.
-- Include a non-modal fallback link to open/download the source file if dialog support is unavailable.
-- Use `<pre>` for readable subtitle text; use `<code>` inside it where appropriate.
-- Use `<details>` for optional technical information such as detected encoding and source path.
+- Use native `<dialog>` for an optional modal preview, opened by a clearly labelled button and closed by its close button or Escape.
+- Include a non-modal fallback link to open/download the original subtitle file if dialog support is unavailable.
+- Use `<pre>` for readable subtitle text; use `<code>` inside it where appropriate. Render subtitle content as plain text, never as HTML.
+- Show the subtitle language and format as secondary metadata, separate from the primary preview heading and text.
+- Keep source paths and decoder diagnostics internal; do not display them in the visitor-facing preview.
+- Keep the manual encoding selector hidden during normal operation. Show a short, understandable explanation and the selector only when automatic text decoding fails and manual recovery is applicable.
 - Keep download as a direct link to the original static file with the `download` attribute where browser behavior permits.
 
 ## 5. Native UI and visual principles
