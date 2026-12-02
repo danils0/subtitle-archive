@@ -13,7 +13,7 @@ from typing import Any
 
 SUPPORTED_FORMATS = {"srt", "ass", "vtt"}
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-FILENAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9.-]*\\.[a-z0-9]+$")
+FILENAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9.-]*\.[a-z0-9]+$")
 LANGUAGE_TOKEN_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 REQUIRED_STRING_FIELDS = (
     "id",
