@@ -675,6 +675,28 @@ This phase refines the existing native subtitle preview on `movie.html`. The obj
 - Original subtitle bytes and unrelated pages/functionality remain unchanged.
 - The changed files and verification results are reported, then work stops for project-owner review before any further phase or follow-up change.
 
+**Verification record — 2026-12-02**
+
+Owner-run browser checks:
+- PASS — Compact preview layout and responsive behavior on desktop, tablet, and mobile.
+- PASS — Light and dark color schemes.
+- PASS — Preview text, including the available sample's encoding/BOM presentation, displays without visible corruption.
+- PASS — Explicit close, Escape, backdrop dismissal, keyboard navigation, and focus restoration.
+- PASS — Download and Open original file actions.
+- PASS — Offline/network failure is reported without exposing encoding recovery controls.
+- PASS — The malformed UTF-8 fixture displays a decoding error and the manual encoding selector.
+- PASS — Selecting Windows-1251 and retrying displays readable Ukrainian text; the error and recovery controls then disappear.
+
+Repository and static checks:
+- PASS — Fourteen structural checks of the preview implementation and markup.
+- PASS — The temporary malformed UTF-8 fixture and its catalogue record were removed after the recovery test.
+- PASS — The remaining catalogue parses as valid JSON and retains its two pre-existing QA records.
+- PASS — GitHub confirms the temporary fixture path no longer exists.
+
+Limitations:
+- Browser checks above were performed by the project owner; they were not independently run by the assistant.
+- The full encoding matrix (all BOM variants, all supported manual alternatives, and every error class) and assistive-technology announcement behavior were not individually confirmed in this browser session. Do not treat those untested cases as passed.
+
 ## 3. Definition of done
 
 A task is complete only when:
