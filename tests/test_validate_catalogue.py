@@ -154,6 +154,37 @@ class CatalogueValidatorTests(unittest.TestCase):
         errors = self.validate([record], kind="production")
         self.assertTrue(any("must not reference fixture" in error for error in errors))
 
+    def test_rejects_production_records_matching_fixture_records(self):
+        fixture_record = self.valid_record.copy()
+        fixture_record["id"] = "qa-fixture-movie"
+        fixture_record["file"] = "subs/movies/qa-fixture/qa-fixture.en.srt"
+        fixture_record["movie"] = {"slug": "qa-fixture"}
+        self.write_asset("tests/fixtures/" + fixture_record["file"])
+        production_copy = fixture_record.copy()
+        errors = validate_catalogue_data(
+            {
+                "schemaVersion": 1,
+                "updatedAt": "2026-12-02",
+                "subtitles": [production_copy],
+            },
+            self.root,
+            "production",
+            self.catalogue_name,
+            {fixture_record["id"]},
+            {fixture_record["file"]},
+        )
+        self.assertTrue(any("QA fixture record" in error for error in errors))
+        self.assertTrue(any("QA fixture asset path" in error for error in errors))
+
+    def test_rejects_symlink_escape_from_production_asset_root(self):
+        target = self.write_asset("tests/fixtures/subs/movies/demo/hidden.en.srt")
+        link = self.root / "subs" / "movies" / "demo" / "linked.en.srt"
+        link.symlink_to(target)
+        record = self.valid_record.copy()
+        record["file"] = "subs/movies/demo/linked.en.srt"
+        errors = self.validate([record])
+        self.assertTrue(any("resolves outside the permitted production asset directory" in error for error in errors))
+
     def test_fixture_catalogue_cannot_resolve_assets_from_production_subs(self):
         record = self.valid_record.copy()
         errors = self.validate([record], kind="fixture")
