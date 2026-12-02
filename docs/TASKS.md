@@ -700,7 +700,7 @@ Limitations:
 
 ### Phase 12 — Native-first TV series detail page refinement
 
-This phase refines `series.html` so the identity of a series is clear, archived episodes are the primary content, and optional TMDB information remains secondary. Preserve the existing static architecture, catalogue schema, episode navigation, native disclosure behavior, and visual principles in `docs/SPEC.md`. This phase must not change the movie page, episode page, catalogue records, subtitle assets, or shared functionality unrelated to the series page.
+This phase refines `series.html` so the identity of a series is clear, archived episodes are the primary content, and optional TMDB information remains secondary. Preserve the existing static architecture, catalogue schema, episode navigation, native disclosure behavior, and visual principles in `docs/SPEC.md`. Do not change the movie page, episode page, production catalogue content, or production subtitle assets. The owner-approved QA fixture migration in Task 12.6 is the sole exception: move the existing synthetic QA records and subtitle assets out of public paths and maintain an isolated fixture set under `tests/fixtures/`.
 
 **Confirmed design direction**
 - Present the series title, available year, and archive-coverage summary together as one introductory identity area.
@@ -833,11 +833,16 @@ This phase refines `series.html` so the identity of a series is clear, archived 
 - Read-only verification of `series.html`
 - Read-only verification of `js/series.js`
 - Read-only verification of `css/styles.css`
+- `js/data.js` only for the episode-title validation behavior required by the whitespace-only fixture
+- `data/subtitles.json` and the two existing synthetic QA subtitle assets for migration out of production paths
+- `tests/fixtures/**` for the isolated fixture catalogue, subtitle assets, and usage instructions
 - Fix only verified defects directly within this phase; report any additional required file before changing it.
 
 **Scope**
-- Verify the existing QA series and all available committed series records without inventing or committing catalogue entries.
-- Where the current catalogue does not exercise a state (for example, multiple seasons, multiple variants, specials, or a missing episode title), use temporary local-only test data or browser-devtools manipulation if needed. Do not commit test fixtures or present them as real archive content.
+- Keep synthetic QA data committed only under `tests/fixtures/`; move the existing synthetic QA movie and series records/assets out of `data/subtitles.json` and `subs/`.
+- Keep `data/subtitles.json` free of synthetic QA entries so fixtures cannot appear as public archive content.
+- Use the committed fixture catalogue and matching subtitle assets for states not represented by production data, including multiple seasons, multiple variants, specials, missing and whitespace-only episode titles, and missing year metadata.
+- Document how to activate and restore the fixtures locally. Never deploy the fixture catalogue or assets.
 - Verify a series with one season, multiple seasons, and a specials-only season.
 - Verify multiple subtitle variants for one episode, missing and whitespace-only episode titles, and a missing series year.
 - Verify that episode counts are based on unique season/episode pairs and variant counts match their records.
@@ -851,7 +856,7 @@ This phase refines `series.html` so the identity of a series is clear, archived 
 - Confirm that no frameworks, custom controls, external fonts, icon libraries, or runtime dependencies have been introduced.
 
 **Acceptance criteria**
-- All available and locally simulated cases behave as specified; temporary test data is not committed.
+- All available production and fixture-driven cases behave as specified; fixture data and assets remain isolated under `tests/fixtures/` and are not exposed through the public catalogue.
 - Episode links and counts remain correct for every tested case.
 - The one-season and multiple-season disclosure defaults work as documented.
 - TMDB remains optional and does not interfere with archive content.
