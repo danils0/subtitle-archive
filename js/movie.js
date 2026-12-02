@@ -128,6 +128,10 @@ function createVariantItem(record) {
 }
 
 async function renderTmdbMetadata(record) {
+  tmdbMetadata.replaceChildren();
+  tmdbStatus.textContent = "";
+  tmdbSection.hidden = true;
+
   try {
     const details = await loadTmdbDetails(record);
 
@@ -173,11 +177,10 @@ async function renderTmdbMetadata(record) {
     }
 
     tmdbSection.hidden = false;
-  } catch (error) {
+  } catch {
     tmdbMetadata.replaceChildren();
-    tmdbStatus.textContent = error instanceof Error
-      ? `Optional TMDB metadata unavailable: ${error.message} Catalogue information remains available.`
-      : "Optional TMDB metadata is unavailable. Catalogue information remains available.";
+    tmdbStatus.textContent =
+      "Additional film information is currently unavailable. Archive content remains accessible.";
     tmdbSection.hidden = false;
   }
 }
