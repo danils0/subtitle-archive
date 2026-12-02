@@ -68,7 +68,10 @@ function createEpisodeLink(seriesSlug, seasonNumber, episodeNumber, records) {
   const seasonLabel = String(seasonNumber).padStart(2, "0");
   const episodeLabel = String(episodeNumber).padStart(2, "0");
   const episodeCode = `S${seasonLabel}E${episodeLabel}`;
-  const episodeTitle = firstRecord.episodeTitle;
+  const episodeTitle = records
+    .map((record) => record.episodeTitle)
+    .find((title) => typeof title === "string" && title.trim().length > 0)
+    ?.trim();
 
   episodeUrl.searchParams.set("series", seriesSlug);
   episodeUrl.searchParams.set("season", String(seasonNumber));
@@ -98,7 +101,7 @@ function renderSeasons(seriesSlug, records) {
     const episodeList = document.createElement("ul");
     const seasonName = seasonNumber === 0
       ? "Specials"
-      : `Season ${String(seasonNumber).padStart(2, "0")}`;
+      : `Season ${seasonNumber}`;
 
     summary.textContent = `${seasonName} — ${episodeNumbers.length} ${episodeNumbers.length === 1 ? "episode" : "episodes"}`;
 
@@ -190,10 +193,10 @@ function renderSeries(records, seriesSlug) {
   const episodeKeys = new Set(
     records.map((record) => `${record.season}:${record.episode}`)
   );
-  const seasonCount = new Set(records.map((record) => record.season)).size;
+  const episodeCount = episodeKeys.size;
 
   setStatus(
-    `${episodeKeys.size} ${episodeKeys.size === 1 ? "episode" : "episodes"} across ${seasonCount} ${seasonCount === 1 ? "season" : "seasons"}.`
+    `${episodeCount} ${episodeCount === 1 ? "episode" : "episodes"} with subtitles in the archive.`
   );
 }
 
