@@ -210,6 +210,7 @@ td:nth-child(7) {
 }
 
 #subtitle-preview-dialog > header {
+  grid-row: 1;
   display: grid;
   gap: 0.25rem;
   margin: 0;
@@ -221,10 +222,13 @@ td:nth-child(7) {
 }
 
 #subtitle-preview-dialog #subtitle-preview-status {
+  grid-row: 2;
   margin: 0;
 }
 
 #subtitle-preview-dialog #subtitle-preview-recovery {
+  grid-row: 3;
+  display: grid;
   gap: 0.5rem;
   justify-items: start;
 }
@@ -235,6 +239,7 @@ td:nth-child(7) {
 }
 
 #subtitle-preview-dialog #subtitle-preview-text {
+  grid-row: 4;
   box-sizing: border-box;
   min-width: 0;
   min-height: 0;
@@ -246,6 +251,7 @@ td:nth-child(7) {
 }
 
 #subtitle-preview-dialog > form {
+  grid-row: 5;
   display: flex;
   justify-content: flex-end;
   margin: 0;
