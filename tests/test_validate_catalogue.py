@@ -118,12 +118,15 @@ class CatalogueValidatorTests(unittest.TestCase):
         self.assertTrue(any("duplicate file path" in error for error in errors))
 
     def test_rejects_unsupported_extension_and_format_mismatch(self):
-        record = self.valid_record.copy()
-        record["file"] = "subs/movies/demo/demo.en.txt"
-        self.write_asset(record["file"])
-        record["format"] = "txt"
-        errors = self.validate([record])
-        self.assertTrue(any("safe lowercase filename" in error for error in errors))
+        unsupported = self.valid_record.copy()
+        unsupported["file"] = "subs/movies/demo/demo.en.txt"
+        self.write_asset(unsupported["file"])
+        errors = self.validate([unsupported])
+        self.assertTrue(any("unsupported subtitle extension" in error for error in errors))
+
+        mismatched = self.valid_record.copy()
+        mismatched["format"] = "vtt"
+        errors = self.validate([mismatched])
         self.assertTrue(any("format must be srt, ass, or vtt" in error for error in errors))
 
     def test_rejects_missing_subtitle_asset(self):
