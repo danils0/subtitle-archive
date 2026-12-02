@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-02",
+  "subtitles": [
+    {
+      "id": "movie-subtitle-archive-qa-sample-en-srt",
+      "type": "movie",
+      "title": "Subtitle Archive QA Sample",
+      "language": "en",
+      "format": "srt",
+      "file": "subs/movies/subtitle-archive-qa-sample/subtitle-archive-qa-sample.en.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "movie": {
+        "slug": "subtitle-archive-qa-sample"
+      }
+    },
+    {
+      "id": "series-qa-s01e01-en-srt",
+      "type": "episode",
+      "title": "Subtitle Archive QA Series",
+      "language": "en",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-series/season-01/subtitle-archive-qa-series.s01e01.en.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "year": 2026,
+      "series": {
+        "slug": "subtitle-archive-qa-series"
+      },
+      "season": 1,
+      "episode": 1,
+      "episodeTitle": "First Steps"
+    },
+    {
+      "id": "series-qa-s01e01-uk-vtt",
+      "type": "episode",
+      "title": "Subtitle Archive QA Series",
+      "language": "uk",
+      "format": "vtt",
+      "file": "subs/tv/subtitle-archive-qa-series/season-01/subtitle-archive-qa-series.s01e01.uk.vtt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "year": 2026,
+      "languageName": "Ukrainian",
+      "release": "Ukrainian release",
+      "series": {
+        "slug": "subtitle-archive-qa-series"
+      },
+      "season": 1,
+      "episode": 1,
+      "episodeTitle": "   "
+    },
+    {
+      "id": "series-qa-s01e02-en-ass",
+      "type": "episode",
+      "title": "Subtitle Archive QA Series",
+      "language": "en",
+      "format": "ass",
+      "file": "subs/tv/subtitle-archive-qa-series/season-01/subtitle-archive-qa-series.s01e02.en.ass",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "year": 2026,
+      "series": {
+        "slug": "subtitle-archive-qa-series"
+      },
+      "season": 1,
+      "episode": 2
+    },
+    {
+      "id": "multi-qa-s00e01-en-srt",
+      "type": "episode",
+      "title": "The Many Seasons QA Chronicle",
+      "language": "en",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-multi-season/season-00/subtitle-archive-qa-multi-season.s00e01.en.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "series": {
+        "slug": "subtitle-archive-qa-multi-season"
+      },
+      "season": 0,
+      "episode": 1,
+      "episodeTitle": "The Prologue"
+    },
+    {
+      "id": "multi-qa-s01e01-en-srt",
+      "type": "episode",
+      "title": "The Many Seasons QA Chronicle",
+      "language": "en",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-multi-season/season-01/subtitle-archive-qa-multi-season.s01e01.en.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "series": {
+        "slug": "subtitle-archive-qa-multi-season"
+      },
+      "season": 1,
+      "episode": 1,
+      "episodeTitle": "A New Beginning"
+    },
+    {
+      "id": "multi-qa-s01e02-fr-vtt",
+      "type": "episode",
+      "title": "The Many Seasons QA Chronicle",
+      "language": "fr",
+      "format": "vtt",
+      "file": "subs/tv/subtitle-archive-qa-multi-season/season-01/subtitle-archive-qa-multi-season.s01e02.fr.vtt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "languageName": "French",
+      "series": {
+        "slug": "subtitle-archive-qa-multi-season"
+      },
+      "season": 1,
+      "episode": 2,
+      "episodeTitle": "Le deuxième chapitre"
+    },
+    {
+      "id": "multi-qa-s02e01-ja-ass",
+      "type": "episode",
+      "title": "The Many Seasons QA Chronicle",
+      "language": "ja",
+      "format": "ass",
+      "file": "subs/tv/subtitle-archive-qa-multi-season/season-02/subtitle-archive-qa-multi-season.s02e01.ja.ass",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "languageName": "Japanese",
+      "series": {
+        "slug": "subtitle-archive-qa-multi-season"
+      },
+      "season": 2,
+      "episode": 1,
+      "episodeTitle": "第二章"
+    },
+    {
+      "id": "multi-qa-s02e10-de-vtt",
+      "type": "episode",
+      "title": "The Many Seasons QA Chronicle",
+      "language": "de",
+      "format": "vtt",
+      "file": "subs/tv/subtitle-archive-qa-multi-season/season-02/subtitle-archive-qa-multi-season.s02e10.de.vtt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "languageName": "German",
+      "series": {
+        "slug": "subtitle-archive-qa-multi-season"
+      },
+      "season": 2,
+      "episode": 10,
+      "episodeTitle": "Das Finale"
+    },
+    {
+      "id": "specials-qa-s00e01-en-srt",
+      "type": "episode",
+      "title": "Subtitle Archive Specials QA",
+      "language": "en",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-specials/season-00/subtitle-archive-qa-specials.s00e01.en.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "year": 2021,
+      "series": {
+        "slug": "subtitle-archive-qa-specials"
+      },
+      "season": 0,
+      "episode": 1,
+      "episodeTitle": "The First Special"
+    },
+    {
+      "id": "specials-qa-s00e02-de-vtt",
+      "type": "episode",
+      "title": "Subtitle Archive Specials QA",
+      "language": "de",
+      "format": "vtt",
+      "file": "subs/tv/subtitle-archive-qa-specials/season-00/subtitle-archive-qa-specials.s00e02.de.vtt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "year": 2021,
+      "languageName": "German",
+      "series": {
+        "slug": "subtitle-archive-qa-specials"
+      },
+      "season": 0,
+      "episode": 2,
+      "episodeTitle": "Die zweite Sonderfolge"
+    },
+    {
+      "id": "specials-qa-s00e10-ja-srt",
+      "type": "episode",
+      "title": "Subtitle Archive Specials QA",
+      "language": "ja",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-specials/season-00/subtitle-archive-qa-specials.s00e10.ja.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "year": 2021,
+      "languageName": "Japanese",
+      "series": {
+        "slug": "subtitle-archive-qa-specials"
+      },
+      "season": 0,
+      "episode": 10,
+      "episodeTitle": "特別編・十"
+    },
+    {
+      "id": "edge-qa-s01e02-en-srt",
+      "type": "episode",
+      "title": "A Very Long Unbroken QA Series Name That Must Wrap Naturally Without Creating Horizontal Overflow",
+      "language": "en",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-edge-cases/season-01/subtitle-archive-qa-edge-cases.s01e02.en.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "series": {
+        "slug": "subtitle-archive-qa-edge-cases"
+      },
+      "season": 1,
+      "episode": 2
+    },
+    {
+      "id": "edge-qa-s01e10-uk-vtt",
+      "type": "episode",
+      "title": "A Very Long Unbroken QA Series Name That Must Wrap Naturally Without Creating Horizontal Overflow",
+      "language": "uk",
+      "format": "vtt",
+      "file": "subs/tv/subtitle-archive-qa-edge-cases/season-01/subtitle-archive-qa-edge-cases.s01e10.uk.vtt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "languageName": "Ukrainian",
+      "series": {
+        "slug": "subtitle-archive-qa-edge-cases"
+      },
+      "season": 1,
+      "episode": 10,
+      "episodeTitle": "ExtremelyLongUnbrokenEpisodeTitleForNarrowViewportTestingWithoutAnyNaturalBreakOpportunities1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    },
+    {
+      "id": "edge-qa-s02e01-es-ass",
+      "type": "episode",
+      "title": "A Very Long Unbroken QA Series Name That Must Wrap Naturally Without Creating Horizontal Overflow",
+      "language": "es",
+      "format": "ass",
+      "file": "subs/tv/subtitle-archive-qa-edge-cases/season-02/subtitle-archive-qa-edge-cases.s02e01.es.ass",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "languageName": "Spanish",
+      "series": {
+        "slug": "subtitle-archive-qa-edge-cases"
+      },
+      "season": 2,
+      "episode": 1,
+      "episodeTitle": "   "
+    },
+    {
+      "id": "edge-qa-s02e01-fr-srt",
+      "type": "episode",
+      "title": "A Very Long Unbroken QA Series Name That Must Wrap Naturally Without Creating Horizontal Overflow",
+      "language": "fr",
+      "format": "srt",
+      "file": "subs/tv/subtitle-archive-qa-edge-cases/season-02/subtitle-archive-qa-edge-cases.s02e01.fr.srt",
+      "addedAt": "2026-12-02",
+      "source": "Original synthetic QA fixture",
+      "encoding": "utf-8",
+      "languageName": "French",
+      "release": "Alternate release",
+      "series": {
+        "slug": "subtitle-archive-qa-edge-cases"
+      },
+      "season": 2,
+      "episode": 1,
+      "episodeTitle": "A title supplied by another variant"
+    }
+  ]
+}
