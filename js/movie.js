@@ -60,8 +60,8 @@ function createVariantItem(record) {
   const item = document.createElement("li");
   const description = document.createElement("p");
   const previewButton = document.createElement("button");
-  const sourceLink = document.createElement("a");
   const downloadLink = document.createElement("a");
+  const originalFileLink = document.createElement("a");
   const fileUrl = new URL(record.file, document.baseURI);
   const details = [
     record.languageName
@@ -80,11 +80,11 @@ function createVariantItem(record) {
   previewButton.textContent = "Preview";
   previewButton.addEventListener("click", () => previewController.open(record));
 
-  sourceLink.href = fileUrl.href;
-  sourceLink.target = "_blank";
-  sourceLink.rel = "noopener";
-  sourceLink.textContent = "Open source";
-  sourceLink.addEventListener("click", async (event) => {
+  originalFileLink.href = fileUrl.href;
+  originalFileLink.target = "_blank";
+  originalFileLink.rel = "noopener";
+  originalFileLink.textContent = "Open original file";
+  originalFileLink.addEventListener("click", async (event) => {
     event.preventDefault();
 
     const sourceWindow = window.open("about:blank", "_blank");
@@ -120,9 +120,9 @@ function createVariantItem(record) {
     description,
     previewButton,
     " · ",
-    sourceLink,
+    downloadLink,
     " · ",
-    downloadLink
+    originalFileLink
   );
   return item;
 }
