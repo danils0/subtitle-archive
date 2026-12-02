@@ -1,40 +1,5 @@
 {
   "schemaVersion": 1,
   "updatedAt": "2026-12-02",
-  "subtitles": [
-    {
-      "id": "movie-subtitle-archive-qa-sample-en-srt",
-      "type": "movie",
-      "title": "Subtitle Archive QA Sample",
-      "language": "en",
-      "languageName": "English",
-      "format": "srt",
-      "file": "subs/movies/subtitle-archive-qa-sample/subtitle-archive-qa-sample.en.srt",
-      "source": "Original synthetic QA fixture",
-      "encoding": "utf-8",
-      "addedAt": "2026-12-01",
-      "movie": {
-        "slug": "subtitle-archive-qa-sample"
-      }
-    },
-    {
-      "id": "tv-subtitle-archive-qa-series-s01e01-en-srt",
-      "type": "episode",
-      "title": "Subtitle Archive QA Series",
-      "year": 2026,
-      "language": "en",
-      "languageName": "English",
-      "format": "srt",
-      "file": "subs/tv/subtitle-archive-qa-series/season-01/subtitle-archive-qa-series.s01e01.en.srt",
-      "source": "Original synthetic QA fixture",
-      "encoding": "utf-8",
-      "addedAt": "2026-12-02",
-      "series": {
-        "slug": "subtitle-archive-qa-series"
-      },
-      "season": 1,
-      "episode": 1,
-      "episodeTitle": "First Steps"
-    }
-  ]
+  "subtitles": []
 }
