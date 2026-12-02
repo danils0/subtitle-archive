@@ -60,7 +60,6 @@ function groupEpisodes(records) {
 }
 
 function createEpisodeLink(seriesSlug, seasonNumber, episodeNumber, records) {
-  const firstRecord = records[0];
   const item = document.createElement("li");
   const link = document.createElement("a");
   const description = document.createElement("span");
