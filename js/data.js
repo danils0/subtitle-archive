@@ -148,10 +148,14 @@ function validateRecord(record) {
     return "tmdbId must be a positive integer when provided";
   }
 
-  for (const field of ["languageName", "release", "source", "encoding", "episodeTitle"]) {
+  for (const field of ["languageName", "release", "source", "encoding"]) {
     if (!isValidOptionalString(record, field)) {
       return `optional field "${field}" must be a non-empty string when provided`;
     }
+  }
+
+  if (Object.hasOwn(record, "episodeTitle") && typeof record.episodeTitle !== "string") {
+    return 'optional field "episodeTitle" must be a string when provided';
   }
 
   if (record.type === "movie") {
