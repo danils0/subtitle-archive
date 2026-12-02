@@ -305,30 +305,27 @@ export function createPreviewController(dialog) {
     throw new TypeError("A native dialog element is required for subtitle previews.");
   }
 
-  const title = dialog.querySelector("#subtitle-preview-title");
+  const metadata = dialog.querySelector("#subtitle-preview-metadata");
   const status = dialog.querySelector("#subtitle-preview-status");
+  const recovery = dialog.querySelector("#subtitle-preview-recovery");
   const encodingSelect = dialog.querySelector("#subtitle-preview-encoding");
+  const retryButton = dialog.querySelector("#subtitle-preview-retry");
   const textElement = dialog.querySelector("#subtitle-preview-text");
-  const sourceDetails = dialog.querySelector("#subtitle-preview-details");
-  const sourcePath = dialog.querySelector("#subtitle-preview-path");
 
   if (
-    !title
+    !metadata
     || !status
+    || !recovery
     || !encodingSelect
+    || !retryButton
     || !textElement
-    || !sourceDetails
-    || !sourcePath
   ) {
     throw new Error("The subtitle preview dialog is missing required elements.");
   }
 
-  const automaticOption = document.createElement("option");
-  automaticOption.value = "";
-  automaticOption.textContent = "Automatic (BOM, catalogue hint, or UTF-8)";
-  encodingSelect.replaceChildren(automaticOption);
+  const manualEncodings = getSupportedManualEncodings();
 
-  for (const encoding of getSupportedManualEncodings()) {
+  for (const encoding of manualEncodings) {
     const option = document.createElement("option");
     option.value = encoding;
     option.textContent = encoding;
@@ -339,11 +336,21 @@ export function createPreviewController(dialog) {
   let activeSource = null;
   let requestNumber = 0;
 
+  function setStatus(message) {
+    status.textContent = message;
+    status.hidden = !message;
+  }
+
+  function showDecodingRecovery(message) {
+    setStatus(message);
+    recovery.hidden = manualEncodings.length === 0;
+  }
+
   async function loadPreview(encodingOverride = null) {
     const request = ++requestNumber;
-    status.textContent = "Loading subtitle preview…";
+    setStatus("Loading subtitle preview…");
+    recovery.hidden = true;
     textElement.textContent = "";
-    sourceDetails.hidden = true;
 
     try {
       if (!activeSource) {
@@ -366,9 +373,8 @@ export function createPreviewController(dialog) {
       });
 
       textElement.textContent = result.text;
-      status.textContent = `Preview decoded as ${result.encoding} (${result.source}).`;
-      sourcePath.textContent = activeSource.file;
-      sourceDetails.hidden = false;
+      setStatus("");
+      recovery.hidden = true;
     } catch (error) {
       if (request !== requestNumber) {
         return;
@@ -378,16 +384,24 @@ export function createPreviewController(dialog) {
         return;
       }
 
-      status.textContent = error instanceof Error
+      textElement.textContent = "";
+
+      const message = error instanceof Error
         ? error.message
         : "The subtitle preview could not be loaded.";
-      textElement.textContent = "";
+
+      if (error?.code === "DECODE_FAILED") {
+        showDecodingRecovery(message);
+      } else {
+        recovery.hidden = true;
+        setStatus(message);
+      }
     }
   }
 
-  encodingSelect.addEventListener("change", () => {
-    if (activeRecord) {
-      loadPreview(encodingSelect.value || null);
+  retryButton.addEventListener("click", () => {
+    if (activeRecord && !recovery.hidden && encodingSelect.value) {
+      loadPreview(encodingSelect.value);
     }
   });
 
@@ -400,14 +414,14 @@ export function createPreviewController(dialog) {
       ? `${record.languageName} (${record.language})`
       : record.language;
 
-    title.textContent = `Subtitle preview — ${language}, ${record.format.toUpperCase()}`;
-    status.textContent = "Preparing subtitle preview…";
+    metadata.textContent = `${language} · ${record.format.toUpperCase()}`;
+    setStatus("Loading subtitle preview…");
+    recovery.hidden = true;
     textElement.textContent = "";
-    encodingSelect.value = "";
-    sourcePath.textContent = record.file;
+    encodingSelect.selectedIndex = 0;
 
     if (typeof dialog.showModal !== "function") {
-      status.textContent = "This browser does not support the preview dialog. Use Open source or Download beside this subtitle variant.";
+      setStatus("This browser does not support the preview dialog. Use Open source or Download beside this subtitle variant.");
       return;
     }
 
