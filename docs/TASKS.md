@@ -538,6 +538,143 @@ This phase refines `movie.html` using the information-organisation patterns iden
 - Native browser rendering and keyboard accessibility are preserved.
 - Only verified issues within this phase's scope are fixed.
 
+
+### Phase 11 — Compact native subtitle preview dialog
+
+This phase refines the existing native subtitle preview on `movie.html`. The objective is a lightweight reader in which subtitle text is the primary content and encoding recovery appears only when automatic decoding cannot produce text. Keep the implementation native-first and do not change unrelated pages, catalogue behavior, subtitle assets, or download behavior.
+
+**Confirmed design direction**
+- The normal dialog contains only a concise heading, subtitle language and format as secondary information, the subtitle text in a readable `<pre>`, and an explicit close button.
+- Do not display the source file path, selected/assumed encoding, decoder source, or implementation status in the normal preview.
+- Do not show the encoding selector during normal operation.
+- Show a short, visitor-friendly explanation and an optional native encoding selector only when automatic text decoding fails.
+- Manual encoding choices are temporary to the current preview. They never alter the source file or catalogue.
+- A successful `TextDecoder` call is not proof that the chosen encoding is semantically correct. Do not describe an encoding as reliably detected; use the catalogue value as a hint and do not invent automatic legacy-encoding detection.
+- Preserve the existing BOM support, supported format handling, safe plain-text rendering, native dialog behavior, and original download actions.
+
+#### Task 11.1 — Align the preview specification with the approved compact design
+
+**Files**
+- `docs/SPEC.md`
+
+**Scope**
+- Update the shared preview description in section 4.6 to match this phase's design.
+- Retain the native `<dialog>`, `<pre>`, keyboard dismissal, and non-modal original-file/download fallback requirements.
+- Remove the suggestion to expose source path and encoding information through a `<details>` disclosure in the visitor-facing preview.
+- Specify that language and format are secondary metadata, while the source path and decoder diagnostics remain internal.
+- Clarify that the encoding selector is hidden unless automatic decoding fails.
+
+**Acceptance criteria**
+- Section 4.6 no longer conflicts with the approved preview design.
+- The specification does not require the source path or encoding details to be displayed.
+- The static architecture, native-first constraints, and original-file preservation requirements remain unchanged.
+- No application code or subtitle asset is modified in this documentation task.
+
+#### Task 11.2 — Refine automatic decoding and manual recovery behavior
+
+**Files**
+- `js/preview.js`
+
+**Scope**
+- Preserve fetching the original subtitle as an `ArrayBuffer` and preserve the existing UTF-8, UTF-16LE, and UTF-16BE BOM recognition.
+- Make the automatic decoding sequence explicit and strict:
+  1. When a recognized BOM is present, try its indicated Unicode encoding.
+  2. Without a BOM, try a supplied catalogue encoding hint when present.
+  3. If the hinted decoding fails, try strict UTF-8 as the fallback.
+  4. Without a hint, try strict UTF-8 directly.
+- Keep `fatal: true` so malformed byte sequences do not silently become replacement characters.
+- Preserve the supported manual alternatives: Windows-1251, Windows-1252, Shift_JIS, EUC-KR, and GB18030. Expose only labels supported by the current browser.
+- Ensure a manual override can be applied after an automatic decoding failure, including when automatic BOM/hint handling was attempted.
+- Keep the fetched bytes available in memory for manual retries so changing the encoding does not require downloading the file again.
+- Distinguish decoding failures from fetch, HTTP, invalid-path, unsupported-format, and other errors. Only a genuine text-decoding failure should enable encoding recovery.
+- Do not add heuristic encoding detection or claim that a successful decode proves the text is correct.
+- Continue normalizing line endings for preview display only; never rewrite or normalize the committed subtitle asset.
+
+**Acceptance criteria**
+- BOM handling remains supported and takes precedence during automatic decoding.
+- A failing catalogue hint falls back to strict UTF-8 before manual recovery is offered.
+- Invalid UTF-8 or other malformed sequences produce a recoverable decoding failure, not partially displayed text.
+- Manual retries decode the original in-memory bytes using the selected supported encoding.
+- Unsupported encodings and non-decoding failures are reported distinctly and do not incorrectly expose the encoding selector.
+- Existing SRT, ASS/SSA, and WebVTT plain-text preview support remains intact.
+- No source subtitle file or catalogue record is changed.
+
+#### Task 11.3 — Simplify the native dialog markup and preview states
+
+**Files**
+- `movie.html`
+- `js/preview.js`
+
+**Scope**
+- Replace the current technical status-heavy dialog structure with a compact header, separate secondary metadata element, subtitle text, conditional recovery area, and explicit close button.
+- Keep the heading concise (for example, “Subtitle preview”) and show language plus format separately beneath it.
+- Keep the encoding selector and its visible label hidden by default. Populate its options from the supported manual encoding list.
+- Add a short error message and a clearly labelled retry action for the decoding-error state only.
+- Remove the source-path `<details>` section and all visitor-facing source-path output.
+- Remove successful-decoding messages and encoding/source diagnostics from the normal state.
+- Render decoded subtitle content using `textContent` in a plain-text `<pre>`; do not interpret subtitle markup as HTML.
+- Keep loading and network/HTTP errors distinguishable from decoding errors without offering irrelevant encoding controls for them.
+- On successful manual retry, hide the recovery controls and error message and show the readable subtitle text.
+- Preserve native `showModal()` / `close()`, Escape-to-close behavior, and focus restoration. Keep the existing movie-page preview action as the dialog opener unless a verified integration issue requires a narrowly scoped adjustment.
+
+**Acceptance criteria**
+- The normal dialog contains only the heading, language/format metadata, subtitle text, and close control.
+- The source path and encoding implementation details are not displayed.
+- The selector is absent from the normal state and appears only after automatic decoding fails.
+- A failed decode never leaves partial or corrupted text visible.
+- A successful retry returns the dialog to the normal reading state.
+- Fetch or HTTP errors do not incorrectly present an encoding problem.
+- The original-file and download actions outside the dialog continue to work.
+- All untrusted subtitle content remains plain text.
+
+#### Task 11.4 — Add compact responsive dialog styling
+
+**Files**
+- `css/styles.css`
+
+**Scope**
+- Add only the CSS needed for dialog dimensions, internal layout, spacing, typography, and responsive behavior.
+- Use a restrained single-column layout with a reasonable maximum width (approximately 52rem) and a viewport-constrained maximum height.
+- Keep the heading and close action visible while the subtitle content scrolls internally.
+- Make the `<pre>` region the primary scrollable area; preserve line breaks while wrapping long lines on narrow viewports.
+- Ensure the dialog fits short viewports and small screens without causing document-level horizontal scrolling.
+- Let the existing native light/dark color scheme apply to the dialog and native controls.
+- Preserve visible browser focus indicators and native button/select appearance.
+- Do not add decorative panels, custom controls, external fonts, animation, or `appearance: none`.
+
+**Acceptance criteria**
+- The dialog remains readable and usable on desktop, tablet, and narrow mobile viewports.
+- Long subtitle files can be scrolled without moving the heading and close action out of view.
+- Long unbroken lines wrap instead of forcing horizontal scrolling across the page.
+- Native controls remain native and usable in both light and dark color schemes.
+- CSS remains limited to the preview dialog and does not unintentionally alter other pages or controls.
+
+#### Task 11.5 — Verify preview decoding, accessibility, and responsive behavior
+
+**Files**
+- Read-only verification of `movie.html`, `js/preview.js`, and `css/styles.css`
+- Fix only verified defects within this phase; report any additional file that becomes necessary before changing it.
+
+**Scope**
+- Test automatic decoding with UTF-8 (with and without BOM), UTF-16LE, UTF-16BE, a valid catalogue encoding hint, a failing hint with UTF-8 fallback, and malformed byte sequences.
+- Test each supported manual alternative where the current browser provides its `TextDecoder` implementation.
+- Verify that an automatic decoding failure exposes the recovery controls, while network, HTTP, invalid-path, and unsupported-format errors do not expose an encoding selector.
+- Verify that manual retries use the original bytes and do not alter the downloaded source asset.
+- Test short and long subtitle files, multiline cues, and unusually long lines.
+- Test opening and closing with the visible button and Escape, keyboard tab order, visible focus, and focus restoration to the preview trigger.
+- Check the dialog's accessible name, metadata reading order, and error announcement.
+- Check light and dark color schemes, narrow and short viewports, and the absence of page-level horizontal overflow.
+- Recheck browser console errors, project-relative asset paths, and the existing Download/Open original file actions.
+
+**Acceptance criteria**
+- All supported automatic and manual decoding paths behave as described.
+- No malformed or failed automatic decode is silently presented as readable text.
+- The normal state has no encoding selector, source path, or technical status message.
+- The recovery state is understandable and keyboard-operable.
+- Escape, explicit close, focus handling, and native control behavior work correctly.
+- Original subtitle bytes and unrelated pages/functionality remain unchanged.
+- The changed files and verification results are reported, then work stops for project-owner review before any further phase or follow-up change.
+
 ## 3. Definition of done
 
 A task is complete only when:
