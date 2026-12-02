@@ -68,7 +68,10 @@ def path_error(file_value: Any) -> str | None:
         return "file path contains an invalid or traversal segment"
     filename = parts[-1]
     if not FILENAME_PATTERN.fullmatch(filename) or ".." in filename:
-        return "file must have a safe lowercase filename and a supported extension"
+        return "file must have a safe lowercase filename and extension"
+    extension = filename.rsplit(".", 1)[-1]
+    if extension not in SUPPORTED_FORMATS:
+        return f"unsupported subtitle extension: {extension}"
     return None
 
 
