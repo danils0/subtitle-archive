@@ -45,7 +45,7 @@ jobs:
       - name: Prepare site artifact
         run: |
           mkdir -p "$RUNNER_TEMP/pages-site"
-          rsync -a --exclude='.git/' --exclude='tests/fixtures/' ./ "$RUNNER_TEMP/pages-site/"
+          rsync -a --exclude='.git/' --exclude='tests/' ./ "$RUNNER_TEMP/pages-site/"
 
       - name: Upload site files
         uses: actions/upload-pages-artifact@v5
