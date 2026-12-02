@@ -44,23 +44,19 @@
 
 
   <dialog id="subtitle-preview-dialog" aria-labelledby="subtitle-preview-title">
-    <h2 id="subtitle-preview-title">Subtitle preview</h2>
-    <p id="subtitle-preview-status" role="status" aria-live="polite">
-      The selected subtitle will appear here.
-    </p>
-    <label for="subtitle-preview-encoding">
-      Text encoding
-      <select id="subtitle-preview-encoding">
-        <option value="">Automatic (BOM, catalogue hint, or UTF-8)</option>
-      </select>
-    </label>
+    <header>
+      <h2 id="subtitle-preview-title">Subtitle preview</h2>
+      <p id="subtitle-preview-metadata"></p>
+    </header>
+    <p id="subtitle-preview-status" role="status" aria-live="polite" hidden></p>
+    <section id="subtitle-preview-recovery" aria-label="Text decoding recovery" hidden>
+      <label for="subtitle-preview-encoding">Try another text encoding</label>
+      <select id="subtitle-preview-encoding"></select>
+      <button id="subtitle-preview-retry" type="button">Retry preview</button>
+    </section>
     <pre id="subtitle-preview-text"><code></code></pre>
-    <details id="subtitle-preview-details" hidden>
-      <summary>Show file information</summary>
-      <p>Source file: <code id="subtitle-preview-path"></code></p>
-    </details>
     <form method="dialog">
-      <button type="submit">Close preview</button>
+      <button type="submit">Close</button>
     </form>
   </dialog>
 
