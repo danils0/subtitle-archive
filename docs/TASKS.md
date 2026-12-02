@@ -301,6 +301,121 @@
 - No build step or backend is required.
 - Deployment settings are not changed without explicit approval.
 
+
+### Phase 9 — Native-first search page refinement
+
+This phase refines the existing home-page search experience using the organizational strengths observed in the AUR reference. The reference is used for information hierarchy and grouping only; its visual styling or implementation techniques must not override the native-first requirements in `docs/SPEC.md`.
+
+#### Task 9.1 — Audit the current search page
+**Files**
+- Read-only inspection of `index.html`
+- Read-only inspection of `css/styles.css`
+- Read-only inspection of relevant search-page JavaScript modules
+
+**Scope**
+- Inspect the current search page structure, visual hierarchy, form behavior, results presentation, and responsive layout.
+- Compare the implementation with the native UI principles in `docs/SPEC.md` and the search-page requirements in this task plan.
+- Identify concrete issues and distinguish them from elements that already work well.
+- Do not change application files during the audit.
+
+**Acceptance criteria**
+- Findings identify the relevant files and specific existing elements.
+- Existing working behavior is recorded so it can be preserved.
+- No application or documentation files other than an explicitly approved planning update are changed.
+
+#### Task 9.2 — Review search-page semantics and heading hierarchy
+**Files**
+- `index.html`
+
+**Scope**
+- Review the page heading hierarchy and semantic landmarks.
+- Ensure the search and filter controls are grouped and labelled with appropriate native HTML semantics.
+- Use `fieldset` and `legend` where they provide a meaningful group label; do not add redundant headings or wrappers solely for appearance.
+- Preserve the existing form submission and keyboard behavior.
+
+**Acceptance criteria**
+- The page has a clear and valid heading hierarchy.
+- Search and filter controls have visible, programmatically associated labels.
+- Semantic grouping reflects the actual relationship between controls.
+- Native form behavior and keyboard operation remain intact.
+
+#### Task 9.3 — Organize Search and Filters as one coherent form area
+**Files**
+- `index.html`
+- `css/styles.css`
+
+**Scope**
+- Group the search field, search action, filters, and clear-filters action into one visually coherent search area.
+- Keep Search and Filters as distinct logical groups within that area.
+- Use minimal CSS for layout, spacing, and separation.
+- Retain native `input`, `select`, and `button` rendering; do not create custom control appearances.
+- Preserve the existing search and filter logic.
+
+**Acceptance criteria**
+- Search and filters read as one related interface area without losing their individual labels or grouping.
+- The search action remains operable by pointer and keyboard, including the existing Enter-key behavior.
+- All filters continue to work together using the established AND logic.
+- Clear filters resets the relevant controls and results correctly.
+- No custom-drawn form controls, `appearance: none`, UI framework, or decorative card system is introduced.
+
+#### Task 9.4 — Refine the results heading and results presentation
+**Files**
+- `index.html`
+- `css/styles.css`
+- Relevant existing search-page JavaScript module, only if required
+
+**Scope**
+- Establish a clear visual relationship between the Results heading and the result count.
+- Preserve the existing semantic results structure; retain a real HTML table where the current content is tabular.
+- Improve readability with restrained spacing, borders, and optional subtle row differentiation.
+- Allow long values to wrap where appropriate.
+- Preserve the existing links and actions in each result.
+
+**Acceptance criteria**
+- The results heading and count are easy to scan and do not create redundant labels.
+- Tabular data remains represented by semantic table markup rather than a collection of visually simulated rows or cards.
+- Result content remains readable at narrow and wide viewport widths.
+- Search results, links, and actions retain their existing behavior.
+- Loading, error, empty, and no-results states remain distinguishable.
+
+#### Task 9.5 — Refine responsive layout
+**Files**
+- `css/styles.css`
+- `index.html`, only if a verified markup change is necessary
+
+**Scope**
+- Ensure the search form and filters reflow naturally at narrow viewport widths.
+- Keep related controls together when space permits and allow sensible wrapping when it does not.
+- Keep wide tabular results usable through a locally scrollable table container where needed.
+- Avoid shrinking text or controls excessively to force content into the viewport.
+
+**Acceptance criteria**
+- Search, filters, and clear-filters remain usable on narrow screens.
+- The page does not introduce unintended horizontal scrolling at the document level.
+- Wide tables can be inspected without breaking the overall page layout.
+- The layout remains usable at desktop widths.
+
+#### Task 9.6 — Verify native-first behavior and search-page quality
+**Files**
+- Fix only files directly implicated by a verified issue; list every changed file in the task summary.
+
+**Scope**
+- Verify native rendering of search inputs, selects, and buttons.
+- Verify visible focus indicators and keyboard navigation.
+- Verify system light and dark color schemes.
+- Re-test search submission, Enter-key behavior, all filters, clear-filters, result counts, and no-results behavior.
+- Check responsive behavior and browser console errors.
+- Confirm that no framework, custom form-control skin, or unnecessary dependency has been introduced.
+
+**Acceptance criteria**
+- Native browser and operating-system rendering is preserved for standard controls.
+- No `appearance: none` or custom replacement controls are present.
+- Keyboard operation and visible focus are preserved.
+- Light and dark themes remain usable.
+- All existing search and filtering behavior passes the checks above.
+- Only verified issues within this task's scope are fixed.
+
+
 ## 3. Definition of done
 
 A task is complete only when:
