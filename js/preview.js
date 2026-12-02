@@ -347,7 +347,13 @@ export function createPreviewController(dialog) {
 
     try {
       if (!activeSource) {
-        activeSource = await fetchSubtitleBytes(activeRecord);
+        const source = await fetchSubtitleBytes(activeRecord);
+
+        if (request !== requestNumber) {
+          return;
+        }
+
+        activeSource = source;
       }
 
       if (request !== requestNumber) {
