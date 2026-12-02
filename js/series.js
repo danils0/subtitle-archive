@@ -96,6 +96,7 @@ function renderSeasons(seriesSlug, records) {
     const episodes = seasons.get(seasonNumber);
     const episodeNumbers = [...episodes.keys()].sort((left, right) => left - right);
     const details = document.createElement("details");
+    details.open = seasonNumbers.length === 1;
     const summary = document.createElement("summary");
     const episodeList = document.createElement("ul");
     const seasonName = seasonNumber === 0
