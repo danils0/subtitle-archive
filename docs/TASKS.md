@@ -867,6 +867,181 @@ This phase refines `series.html` so the identity of a series is clear, archived 
 - Work stops for project-owner review before any later phase or unrelated change is started.
 
 
+
+### Phase 13 — Cross-page reliability and repository integrity
+
+**Status:** Proposed — pending project-owner review  
+**Objective:** Resolve the confirmed cross-page reliability defects, introduce repository-level validation before deployment, and align the documentation with the implemented project. Keep the existing 100% static, vanilla HTML/CSS/JavaScript architecture. This phase does not introduce new product features or redesign existing pages.
+
+**Guiding constraints**
+- Preserve the catalogue schema, existing page responsibilities, and the native-first design principles in `docs/SPEC.md`.
+- Keep production catalogue records in `data/subtitles.json` and production subtitle assets under `subs/`.
+- Keep synthetic QA catalogues and assets under `tests/fixtures/`; never expose them through the production catalogue or deployment.
+- Keep original subtitle files byte-for-byte unchanged.
+- Use Python's standard library for development-time validation only. Python must not become a website runtime dependency.
+- Do not add a framework, bundler, package manager, npm dependency, backend, database, upload service, or browser automation framework in this phase.
+- Do not add real subtitle records or assets as part of this phase. Keep the production catalogue empty until real content is deliberately curated.
+- Do not silently expand a task's allowed file list. Stop and report any newly discovered issue requiring out-of-scope changes.
+
+#### Task 13.1 — Restore episode preview controller compatibility
+
+**Priority:** Critical
+
+**Files**
+- `episode.html`
+
+**Problem**
+The episode page initializes the shared preview controller, but its dialog markup is older than the controller's current required structure. The controller expects metadata, status, recovery, encoding, retry, and preview-text elements. Missing elements can cause initialization to fail before episode content is rendered.
+
+**Scope**
+- Update the episode dialog markup to provide the element IDs and structure expected by the existing shared controller.
+- Match the compact preview and recovery interaction already used by the other detail pages.
+- Keep the encoding selector inside the recovery flow rather than permanently displaying it.
+- Remove unnecessary source-path disclosure from the visitor-facing preview.
+- Preserve the native `<dialog>` behavior and existing download/open-original actions.
+- Do not redesign or rewrite `js/preview.js`.
+
+**Acceptance criteria**
+- The episode page initializes without a preview-controller exception.
+- The episode catalogue and episode details render normally.
+- The preview opens and closes correctly through its visible controls and Escape.
+- Normal preview, decoding-error, and manual encoding-recovery states work.
+- The original subtitle file download/open behavior is unchanged.
+- Movie and series preview behavior remains unchanged.
+- The dialog remains semantically structured and keyboard-operable.
+
+**Stop condition:** If the shared controller itself appears to contain a defect, stop and report the evidence before changing `js/preview.js` or any additional file.
+
+#### Task 13.2 — Standardize visitor-facing TMDB failure handling
+
+**Priority:** Medium
+
+**Files**
+- `js/movie.js`
+- `js/episode.js`
+
+**Scope**
+- Apply the visitor-friendly failure behavior already established on the series page.
+- State briefly that optional additional information is unavailable while archive content remains accessible.
+- Do not expose raw exception messages, local configuration paths, API-key troubleshooting instructions, HTTP status diagnostics, or low-level network errors.
+- Preserve the existing request flow, metadata fields, poster behavior, lazy loading, attribution, and independent rendering of archive content.
+- Do not modify `js/tmdb.js` or change the catalogue schema.
+
+**Acceptance criteria**
+- Unconfigured TMDB, invalid credentials, network failure, and missing metadata do not prevent movie or episode archive content from rendering.
+- Failure messages are short, consistent, and understandable to visitors.
+- No raw error or configuration details appear in visitor-facing content.
+- Successful metadata and poster output continue to work.
+- TMDB attribution remains present wherever TMDB data or imagery is displayed.
+
+#### Task 13.3 — Add automated catalogue and subtitle-asset integrity validation
+
+**Priority:** High
+
+**Files**
+- `tests/validate_catalogue.py` (new)
+- `tests/test_validate_catalogue.py` (new)
+- `.github/workflows/jekyll-gh-pages.yml`
+
+**Scope**
+Create a development-time validator using only the Python standard library. It must validate the production catalogue and the committed QA fixture catalogues without modifying any catalogue or subtitle file.
+
+The validator must check, as applicable to each catalogue:
+- The JSON file parses and has the expected top-level structure and supported schema version.
+- Required fields and value types match the existing project specification and browser-side validation contract.
+- Record IDs and repository-relative subtitle paths are unique where uniqueness is required.
+- Subtitle formats and file extensions are supported and consistent.
+- Production subtitle paths resolve to existing files under `subs/`.
+- Fixture subtitle paths resolve to existing files under `tests/fixtures/`.
+- Paths are relative, remain within their permitted root after resolution, and cannot escape through parent-directory traversal.
+- Production catalogue records do not reference fixture data or fixture assets.
+- Existing documented movie and episode directory/filename conventions are checked without inventing stricter catalogue rules.
+- Validation errors identify the affected catalogue/record/path and explain what failed.
+
+Add standard-library unit tests covering valid input and representative invalid cases, including malformed JSON, missing or incorrectly typed fields, duplicate identifiers or paths, unsupported extensions, missing assets, path traversal, and production/fixture path separation. Tests must use temporary test data and must not rewrite production files.
+
+**GitHub Actions scope**
+- Run validation for pull requests targeting `main`, pushes to `main`, and manual workflow dispatch.
+- Make the packaging/deployment job depend on successful validation.
+- Ensure pull-request runs validate but never publish or deploy the site.
+- Preserve the existing exclusion of `tests/fixtures/` from the published Pages artifact.
+- Keep deployment credentials and existing Pages configuration unchanged.
+- Do not alter repository branch-protection or ruleset settings automatically. After the workflow is in place, the project owner may mark the validation check as required in GitHub branch protection.
+
+**Acceptance criteria**
+- The validator succeeds on the current production catalogue and all committed fixture catalogues.
+- Each unit test passes and exercises the intended validation condition.
+- Deliberately invalid temporary catalogues/assets produce a non-zero validation result and actionable diagnostics.
+- The validator never mutates production catalogue data, fixture data, or subtitle assets.
+- A pull request targeting `main` runs validation and does not deploy.
+- A push to `main` deploys only after validation succeeds.
+- No fixture catalogue or fixture asset is included in the deployed artifact.
+- No Python code or dependency is required by visitors' browsers.
+
+#### Task 13.4 — Align project documentation with the implemented repository
+
+**Files**
+- `README.md`
+- `docs/SPEC.md`
+
+**Scope**
+- Remove stale wording that describes the implemented static pages or architecture as future work.
+- Update the README's project status, repository structure, and local preview/validation instructions to match the actual repository.
+- Update the SPEC status and distinguish implemented architecture from behavior that still requires verification.
+- Document the repository-level validation process and the CI/deployment safeguard.
+- Describe the fixture directory and make clear that its contents are development-only and excluded from deployment.
+- Retain the current product goals, non-goals, catalogue schema, static architecture, and confirmed design decisions.
+- Avoid rewriting either document from scratch or documenting unimplemented functionality as complete.
+
+**Acceptance criteria**
+- README instructions work with the current repository layout and available tooling.
+- SPEC accurately describes the implemented pages, modules, catalogue, fixtures, and deployment workflow.
+- Implemented behavior, automated validation, and owner-performed browser verification are clearly distinguished.
+- No stale statement contradicts the current implementation.
+- No new feature or architectural commitment is introduced through documentation.
+
+#### Task 13.5 — Perform cross-page regression verification
+
+**Files**
+- Read-only review of all five HTML pages, JavaScript modules, shared CSS, catalogue, fixtures, and GitHub Actions workflow.
+- Fixes are limited to verified defects within Tasks 13.1–13.3 and their approved file lists.
+
+**Scope**
+
+Verify the following existing behavior without redesigning it:
+
+| Area | Verification |
+|---|---|
+| Home/search | Catalogue loading, search, filters, sorting, empty results, and error states |
+| Movie page | Identity, subtitle variants, preview, original-file actions, and optional TMDB |
+| Series page | Identity, seasons, specials, episode counts, variant counts, ordering, and navigation |
+| Episode page | Initialization, episode metadata, variants, preview, original-file actions, and navigation |
+| Shared preview | Normal decoding, supported BOM handling, manual recovery, error states, close/Escape, and focus behavior |
+| About/contribution | Contribution instructions and links remain correct |
+| Shared layout | Project-relative asset paths, responsive behavior, light/dark color schemes, and no unintended horizontal overflow |
+| CI/deployment | Validation runs on pull requests; deployment is gated; fixtures remain excluded |
+
+Check representative viewport widths of approximately 320–375 px, 768 px, 1024 px, and desktop. Review heading hierarchy, landmarks, keyboard navigation, visible focus, native dialog/disclosure semantics, and live status announcements. Check the browser console and all relevant project-relative paths.
+
+The full encoding matrix and assistive-technology announcement behavior must be recorded as verified only when actually tested. Automated structural checks do not substitute for browser or screen-reader verification.
+
+**Acceptance criteria**
+- All five pages load and their primary flows work with the production catalogue.
+- Fixture-driven cases work and remain isolated from production content.
+- No regression is found in search, navigation, preview, downloads, responsive layout, or optional TMDB behavior.
+- No unintended console errors, missing project assets, or document-level horizontal overflow remain in the tested scenarios.
+- Automated test results and owner-run browser checks are reported separately.
+- Any behavior not tested is explicitly recorded as unverified, not passed.
+- Work stops for project-owner review after this task. No subsequent phase or unrelated cleanup begins automatically.
+
+**Phase 13 definition of done**
+- Tasks 13.1–13.5 meet their acceptance criteria.
+- The list of changed files and relevant test/verification results is reported.
+- Production subtitle assets and catalogue contents remain untouched unless a separate, explicitly approved content task requires otherwise.
+- Fixture assets remain excluded from the public site.
+- The project owner reviews and approves the completed phase before further work begins.
+
+
 ## 3. Definition of done
 
 A task is complete only when:
