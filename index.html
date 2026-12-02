@@ -12,60 +12,57 @@
     <p><a href="index.html">Subtitle Archive</a></p>
     <nav aria-label="Main navigation">
       <ul>
-
         <li><a href="about.html">About and contribute</a></li>
       </ul>
     </nav>
   </header>
 
   <main class="archive-main">
-    <section class="search-section" aria-label="Search archive">
-      <search>
-        <form id="search-form" action="index.html" method="get">
-          <fieldset class="search-group">
-            <legend>Search</legend>
-            <div class="search-row">
-              <label for="search-query">Search terms
-                <input id="search-query" name="q" type="search" list="title-suggestions"
-                  placeholder="Title, year, language, release…">
-              </label>
-              <button type="submit">Search</button>
-            </div>
-            <datalist id="title-suggestions"></datalist>
-          </fieldset>
+    <search aria-label="Search archive">
+      <form id="search-form" action="index.html" method="get">
+        <fieldset class="search-group">
+          <legend>Search</legend>
+          <div class="search-row">
+            <label for="search-query">Search terms
+              <input id="search-query" name="q" type="search" list="title-suggestions"
+                placeholder="Title, year, language, release…">
+            </label>
+            <button type="submit">Search</button>
+          </div>
+          <datalist id="title-suggestions"></datalist>
+        </fieldset>
 
-          <fieldset class="filter-group">
-            <legend>Filters</legend>
-            <div class="filter-row">
-              <label for="type-filter">Media type
-                <select id="type-filter" name="type">
-                  <option value="">All types</option>
-                  <option value="movie">Films</option>
-                  <option value="episode">TV episodes</option>
-                </select>
-              </label>
-              <label for="language-filter">Language
-                <select id="language-filter" name="language">
-                  <option value="">All languages</option>
-                </select>
-              </label>
-              <label for="format-filter">Format
-                <select id="format-filter" name="format">
-                  <option value="">All formats</option>
-                  <option value="srt">SRT</option>
-                  <option value="ass">ASS</option>
-                  <option value="vtt">WebVTT</option>
-                </select>
-              </label>
-            </div>
-          </fieldset>
-          <button type="reset">Clear filters</button>
-        </form>
-      </search>
-    </section>
+        <fieldset class="filter-group">
+          <legend>Filters</legend>
+          <div class="filter-row">
+            <label for="type-filter">Media type
+              <select id="type-filter" name="type">
+                <option value="">All types</option>
+                <option value="movie">Films</option>
+                <option value="episode">TV episodes</option>
+              </select>
+            </label>
+            <label for="language-filter">Language
+              <select id="language-filter" name="language">
+                <option value="">All languages</option>
+              </select>
+            </label>
+            <label for="format-filter">Format
+              <select id="format-filter" name="format">
+                <option value="">All formats</option>
+                <option value="srt">SRT</option>
+                <option value="ass">ASS</option>
+                <option value="vtt">WebVTT</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+        <button type="reset">Clear filters</button>
+      </form>
+    </search>
 
     <section class="results-section" aria-labelledby="results-heading">
-      <h2 id="results-heading">Archive results</h2>
+      <h1 id="results-heading">Archive results</h1>
       <p><output id="result-count" aria-live="polite">The catalogue has not loaded yet.</output></p>
       <p id="catalogue-status" role="status" aria-live="polite" hidden></p>
       <div class="table-scroll">
