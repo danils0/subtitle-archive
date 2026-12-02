@@ -192,3 +192,72 @@ td:nth-child(7) {
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* Native subtitle preview dialog */
+#subtitle-preview-dialog {
+  box-sizing: border-box;
+  width: min(52rem, calc(100% - 2rem));
+  max-width: calc(100% - 2rem);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  overflow: hidden;
+}
+
+#subtitle-preview-dialog[open] {
+  display: grid;
+}
+
+#subtitle-preview-dialog > header {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+#subtitle-preview-dialog > header h2,
+#subtitle-preview-dialog > header p {
+  margin: 0;
+}
+
+#subtitle-preview-dialog #subtitle-preview-status {
+  margin: 0;
+}
+
+#subtitle-preview-dialog #subtitle-preview-recovery {
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+#subtitle-preview-dialog #subtitle-preview-recovery[hidden],
+#subtitle-preview-dialog #subtitle-preview-status[hidden] {
+  display: none;
+}
+
+#subtitle-preview-dialog #subtitle-preview-text {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#subtitle-preview-dialog > form {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0;
+}
+
+@media (max-width: 36rem) {
+  #subtitle-preview-dialog {
+    width: calc(100% - 1rem);
+    max-width: calc(100% - 1rem);
+    max-height: calc(100vh - 1rem);
+    max-height: calc(100dvh - 1rem);
+    padding: 0.75rem;
+  }
+}
+
